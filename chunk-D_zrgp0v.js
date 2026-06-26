@@ -1,0 +1,1 @@
+import {J as Jm,af as _d,Q as Qy,ag as Md}from'./main-NEEPP3JA.js';var r=class e{static \u0275fac=function(a){return new(a||e)};static \u0275cmp=Jm({type:e,selectors:[["app-dashboard"]],decls:2,vars:0,template:function(a,i){a&1&&(_d(0,"p"),Qy(1,"dashboard works!"),Md());},encapsulation:2})};export{r as Dashboard};
