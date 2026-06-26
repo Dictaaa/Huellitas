@@ -1,0 +1,119 @@
+/* src/app/shared/components/layout/layout.scss */
+
+/* El h-nav y h-footer ya están definidos en styles.scss global.
+   Aquí solo añadimos lo específico del layout shell. */
+
+/* ── Hamburguesa ── */
+.h-nav__burger {
+  display:        none;
+  flex-direction: column;
+  gap:            5px;
+  background:     none;
+  border:         none;
+  cursor:         pointer;
+  padding:        4px;
+
+  span {
+    display:       block;
+    width:         24px;
+    height:        2px;
+    background:    var(--h-brown);
+    border-radius: 2px;
+    transition:    transform var(--h-ease), opacity var(--h-ease);
+  }
+}
+
+/* ── CTA navbar ── */
+.h-nav__cta {
+  flex-shrink: 0;
+}
+
+/* ── Menú mobile ── */
+.mobile-menu {
+  display:        none;
+  flex-direction: column;
+  gap:            8px;
+  background:     var(--h-white);
+  padding:        20px clamp(16px, 5%, 40px);
+  border-bottom:  1px solid var(--h-gray-200);
+  box-shadow:     var(--h-shadow-sm);
+
+  &--open { display: flex; }
+
+  ul {
+    display:        flex;
+    flex-direction: column;
+    gap:            4px;
+  }
+
+  a {
+    display:       block;
+    padding:       12px 16px;
+    border-radius: var(--h-radius-md);
+    font-size:     var(--h-text-base);
+    font-weight:   600;
+    color:         var(--h-gray-800);
+    transition:    background var(--h-ease), color var(--h-ease);
+
+    &:hover,
+    &.active {
+      background: var(--h-orange-light);
+      color:      var(--h-orange);
+    }
+  }
+
+  .btn { justify-content: center; margin-top: 8px; }
+}
+
+/* ── Contenido principal ── */
+.layout-main {
+  min-height: calc(100vh - 64px - 80px); // 100vh - navbar - footer aprox
+}
+
+/* ── Responsive: mostrar hamburguesa ── */
+@media (max-width: 768px) {
+  .h-nav__links  { display: none; }
+  .h-nav__cta    { display: none; }
+  .h-nav__burger { display: flex; }
+}
+
+/* ─────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────── */
+.h-footer {
+  background: var(--h-brown-dark);
+  color:      rgba(255, 255, 255, .60);
+  padding:    36px clamp(16px, 5%, 80px);
+  display:    flex;
+  align-items:  center;
+  justify-content: space-between;
+  flex-wrap:  wrap;
+  gap:        16px;
+  font-size:  13px;
+
+  &__logo {
+    font-size:   18px;
+    font-weight: 800;
+    color:       var(--h-white);
+  }
+
+  &__links {
+    display: flex;
+    gap:     20px;
+
+    a {
+      color:      rgba(255, 255, 255, .50);
+      font-size:  13px;
+      transition: color var(--h-ease);
+
+      &:hover { color: var(--h-orange); }
+    }
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    text-align:     center;
+
+    &__links { justify-content: center; }
+  }
+}

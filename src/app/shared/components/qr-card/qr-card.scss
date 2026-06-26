@@ -1,0 +1,136 @@
+/* src/app/shared/components/qr-card/qr-card.scss */
+
+.qr-card {
+  --accent: #FF9933;   // sobreescrito por @Input vía style binding
+
+  background:    var(--h-white);
+  border-radius: var(--h-radius-xl);
+  border:        1px solid rgba(0, 0, 0, .07);
+  box-shadow:    var(--h-shadow-md);
+  padding:       24px;
+  display:       flex;
+  flex-direction: column;
+  align-items:   center;
+  gap:           18px;
+  width:         260px;
+  text-align:    center;
+
+  /* ── Cabecera ── */
+  &__header {
+    display:     flex;
+    align-items: center;
+    gap:         12px;
+    width:       100%;
+  }
+
+  &__emoji {
+    font-size:       40px;
+    width:           56px;
+    height:          56px;
+    border-radius:   var(--h-radius-md);
+    background:      color-mix(in srgb, var(--accent) 15%, white);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    flex-shrink:     0;
+  }
+
+  &__label {
+    font-size:   11px;
+    color:       var(--h-gray-600);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin:      0;
+  }
+
+  &__name {
+    font-size:   18px;
+    font-weight: 800;
+    color:       var(--h-black);
+    margin:      0;
+  }
+
+  /* ── QR ── */
+  &__qr-wrapper {
+    display:        flex;
+    flex-direction: column;
+    align-items:    center;
+    gap:            10px;
+  }
+
+  &__qr {
+    padding:       12px;
+    background:    white;
+    border-radius: var(--h-radius-md);
+    border:        2px solid color-mix(in srgb, var(--accent) 25%, white);
+    line-height:   0;   // evita espacio extra debajo del canvas/img
+
+    canvas, img { border-radius: 4px; }
+  }
+
+  &__hint {
+    font-size:   12px;
+    color:       var(--h-gray-600);
+    margin:      0;
+  }
+
+  /* ── URL ── */
+  &__url {
+    background:    var(--h-gray-100);
+    border-radius: var(--h-radius-sm);
+    padding:       8px 12px;
+    width:         100%;
+  }
+
+  &__url-text {
+    font-size:   11px;
+    color:       var(--h-gray-600);
+    word-break:  break-all;
+    font-family: monospace;
+  }
+
+  /* ── Botones ── */
+  &__actions {
+    display: flex;
+    gap:     8px;
+    width:   100%;
+  }
+
+  &__btn {
+    flex:          1;
+    padding:       9px 10px;
+    border:        none;
+    border-radius: var(--h-radius-md);
+    font-size:     12px;
+    font-weight:   700;
+    cursor:        pointer;
+    transition:    transform var(--h-ease), opacity var(--h-ease);
+    font-family:   var(--h-font);
+
+    &:hover { transform: translateY(-2px); }
+    &:active { transform: translateY(0); }
+
+    &--primary {
+      background: var(--accent);
+      color:      white;
+    }
+
+    &--secondary {
+      background: var(--h-gray-200);
+      color:      var(--h-gray-800);
+    }
+
+    &--copied {
+      background: var(--h-teal-light);
+      color:      var(--h-teal-dark);
+    }
+  }
+
+  /* ── Watermark ── */
+  &__brand {
+    font-size:   11px;
+    color:       var(--h-gray-400);
+    margin:      0;
+  }
+}

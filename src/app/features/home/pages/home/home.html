@@ -1,0 +1,361 @@
+<!-- home.component.html -->
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════ -->
+<nav class="h-nav">
+  <div class="h-nav__logo">
+    <span>🐾</span> Huellita
+  </div>
+
+  <ul class="h-nav__links">
+    <li><a href="#como-funciona">Cómo funciona</a></li>
+    <li><a href="#funcionalidades">Funcionalidades</a></li>
+    <li><a href="#adopciones">Adopciones</a></li>
+    <li><a href="#precios">Precios</a></li>
+  </ul>
+
+  <button class="btn btn--primary btn--sm">
+    Comenzar gratis
+  </button>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section class="hero">
+
+  <!-- Texto principal -->
+  <div class="hero__content">
+
+    <div class="hero__badge">
+      <span class="badge badge--orange-soft">
+        🐾 Identidad digital para mascotas
+      </span>
+    </div>
+
+    <h1 class="hero__title">
+      Protege a quien
+      <span>siempre está contigo</span>
+    </h1>
+
+    <p class="hero__text">
+      Huellita crea el perfil digital de tu mascota.
+      Guarda su información, historial de salud y ayuda
+      a encontrarla si algún día se pierde — todo con
+      un QR en su collar.
+    </p>
+
+    <div class="hero__actions">
+      <!-- → dashboard para crear perfil -->
+      <button class="btn btn--primary btn--lg" routerLink="/dashboard">
+        Crear perfil gratis 🐶
+      </button>
+      <!-- → página de adopciones -->
+      <button class="btn btn--secondary btn--lg" routerLink="/adopciones">
+        Ver adopciones ❤️
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Card mascota -->
+  <div class="hero__visual">
+
+    <div class="pet-card">
+
+      <span class="pet-card__brand">HUELLITA</span>
+
+      <div class="pet-card__avatar">🐕</div>
+
+      <p class="pet-card__name">Max</p>
+      <p class="pet-card__breed">Golden Retriever · 3 años</p>
+
+      <div class="pet-card__stats">
+        <div class="pet-card__stat">
+          <strong>8 kg</strong>
+          <span>Peso</span>
+        </div>
+        <div class="pet-card__stat">
+          <strong>A+</strong>
+          <span>Sangre</span>
+        </div>
+        <div class="pet-card__stat">
+          <strong>✅</strong>
+          <span>Vacunas</span>
+        </div>
+      </div>
+
+      <div class="pet-card__qr-block">
+        <!-- QR decorativo SVG -->
+        <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Código QR de Max">
+          <rect x="4"  y="4"  width="28" height="28" rx="4" fill="#FF9933" opacity=".18"/>
+          <rect x="8"  y="8"  width="20" height="20" rx="2" fill="#FF9933" opacity=".35"/>
+          <rect x="12" y="12" width="12" height="12" rx="1" fill="#FF9933"/>
+          <rect x="40" y="4"  width="28" height="28" rx="4" fill="#FF9933" opacity=".18"/>
+          <rect x="44" y="8"  width="20" height="20" rx="2" fill="#FF9933" opacity=".35"/>
+          <rect x="48" y="12" width="12" height="12" rx="1" fill="#FF9933"/>
+          <rect x="4"  y="40" width="28" height="28" rx="4" fill="#FF9933" opacity=".18"/>
+          <rect x="8"  y="44" width="20" height="20" rx="2" fill="#FF9933" opacity=".35"/>
+          <rect x="12" y="48" width="12" height="12" rx="1" fill="#FF9933"/>
+          <rect x="40" y="40" width="8"  height="8"  rx="1" fill="#FF9933"/>
+          <rect x="52" y="40" width="8"  height="8"  rx="1" fill="#FF9933"/>
+          <rect x="40" y="52" width="8"  height="8"  rx="1" fill="#FF9933"/>
+          <rect x="46" y="46" width="8"  height="8"  rx="1" fill="#FF9933"/>
+          <rect x="52" y="52" width="8"  height="8"  rx="1" fill="#FF9933" opacity=".45"/>
+        </svg>
+        <small>📱 Escanea para conocer a Max</small>
+      </div>
+
+    </div>
+
+    <div class="pet-chip">
+      <div class="pet-chip__dot"></div>
+      Perfil activo y localizable
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     TRUST BAR
+═══════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-bar__item">
+    <strong>+12.000</strong> mascotas registradas
+  </div>
+  <div class="trust-bar__item">
+    <strong>+850</strong> mascotas recuperadas
+  </div>
+  <div class="trust-bar__item">
+    <strong>+300</strong> adopciones exitosas
+  </div>
+  <div class="trust-bar__item">
+    🇨🇴 Hecho para Colombia
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     CÓMO FUNCIONA
+═══════════════════════════════════════════ -->
+<section class="how section" id="como-funciona">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <span class="section-header__label">¿Cómo funciona?</span>
+      <h2 class="section-header__title">
+        Tres pasos, <span>infinita tranquilidad</span>
+      </h2>
+      <p class="section-header__sub">
+        En menos de 5 minutos tu mascota tiene su identidad digital lista.
+      </p>
+    </div>
+
+    <div class="how__steps">
+
+      <div class="step reveal">
+        <div class="step__num">1</div>
+        <div class="step__line"></div>
+        <div class="step__icon">📝</div>
+        <h3>Crea el perfil</h3>
+        <p>Fotos, nombre, raza, color y datos de contacto del dueño.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step__num">2</div>
+        <div class="step__line"></div>
+        <div class="step__icon">🏷️</div>
+        <h3>Recibe el QR</h3>
+        <p>Te enviamos una plaquita con el QR único de tu mascota.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step__num">3</div>
+        <div class="step__line"></div>
+        <div class="step__icon">📱</div>
+        <h3>Alguien la encuentra</h3>
+        <p>Escanea el QR, ve el perfil y te contacta de inmediato.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step__num">4</div>
+        <div class="step__icon">🏠</div>
+        <h3>¡Reunión feliz!</h3>
+        <p>Recibes la notificación y recuperas a tu mejor amigo.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FEATURES
+═══════════════════════════════════════════ -->
+<section class="features section" id="funcionalidades">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <span class="section-header__label">Funcionalidades</span>
+      <h2 class="section-header__title">¿Por qué <span>Huellita?</span></h2>
+      <p class="section-header__sub">
+        Todo lo que necesitas para cuidar a tu mascota, en un solo lugar.
+      </p>
+    </div>
+
+    <div class="grid-auto">
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">🐾</div>
+        <h3>Identidad digital</h3>
+        <p>Cada mascota tiene su propio perfil público con QR único. Información siempre disponible para quien la encuentre.</p>
+        <span class="badge badge--teal feature-card__tag">Incluido gratis</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">💉</div>
+        <h3>Historial de salud</h3>
+        <p>Vacunas, visitas al veterinario, desparasitaciones y documentos médicos ordenados y accesibles.</p>
+        <span class="badge badge--orange-soft feature-card__tag">Plan Plus</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">🏠</div>
+        <h3>Alerta de pérdida</h3>
+        <p>Activa el modo "mascota perdida" y notifica automáticamente a usuarios Huellita en tu ciudad.</p>
+        <span class="badge badge--new feature-card__tag">Nuevo</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">❤️</div>
+        <h3>Adopciones</h3>
+        <p>Conecta mascotas en adopción con familias colombianas que buscan un compañero de vida.</p>
+        <span class="badge badge--teal feature-card__tag">Incluido gratis</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">📍</div>
+        <h3>Últimas ubicaciones</h3>
+        <p>Registra los lugares favoritos de tu mascota para que quien la encuentre sepa dónde buscar al dueño.</p>
+        <span class="badge badge--orange-soft feature-card__tag">Plan Plus</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-card__icon">🤝</div>
+        <h3>Comunidad</h3>
+        <p>Red de cuidadores, paseadores y veterinarios verificados en tu barrio o ciudad.</p>
+        <span class="badge badge--brown feature-card__tag">Próximamente</span>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════════════ -->
+<section class="testimonials section">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <span class="section-header__label">Familias colombianas</span>
+      <h2 class="section-header__title">Ellos ya <span>confían en Huellita</span></h2>
+      <p class="section-header__sub">
+        Historias reales de mascotas recuperadas y familias unidas.
+      </p>
+    </div>
+
+    <div class="grid-auto">
+
+      <div class="testi-card reveal">
+        <div class="testi-card__stars">★★★★★</div>
+        <p class="testi-card__text">
+          "Luna se perdió un domingo en el parque. A las 2 horas, una señora
+          escaneó su QR y nos llamó. ¡Nunca imaginé que sería tan rápido!"
+        </p>
+        <div class="testi-card__author">
+          <div class="testi-card__avatar" style="background: var(--h-orange);">MP</div>
+          <div>
+            <p class="testi-card__name">María Paula G.</p>
+            <p class="testi-card__sub">Bogotá, D.C. · Dueña de Luna 🐕</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal">
+        <div class="testi-card__stars">★★★★★</div>
+        <p class="testi-card__text">
+          "Como veterinaria, el historial médico de Huellita me facilita atender
+          pacientes de emergencia que no conozco. Excelente herramienta."
+        </p>
+        <div class="testi-card__author">
+          <div class="testi-card__avatar" style="background: var(--h-brown);">CR</div>
+          <div>
+            <p class="testi-card__name">Dra. Catalina Ríos</p>
+            <p class="testi-card__sub">Medellín · Veterinaria</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal">
+        <div class="testi-card__stars">★★★★★</div>
+        <p class="testi-card__text">
+          "Adopté a Figo a través de Huellita. El proceso fue transparente y
+          el seguimiento post-adopción me dio mucha confianza."
+        </p>
+        <div class="testi-card__author">
+          <div class="testi-card__avatar" style="background: var(--h-brown-dark);">JT</div>
+          <div>
+            <p class="testi-card__name">Juan Torres</p>
+            <p class="testi-card__sub">Cali · Papá adoptivo de Figo 🐈</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CTA FINAL
+═══════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container">
+
+    <h2>Dale una identidad a tu mejor amigo</h2>
+    <p>Una huellita digital que permanece para siempre 🐾</p>
+
+    <div class="cta-section__buttons">
+      <button class="btn btn--lg btn--cta">
+        Crear Huellita gratis 🐶
+      </button>
+      <button class="btn btn--lg btn--ghost">
+        Ver planes y precios
+      </button>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer class="h-footer">
+  <span class="h-footer__logo">🐾 Huellita</span>
+  <span>© 2025 Huellita Colombia · Hecho con ❤️ para las familias colombianas</span>
+  <nav class="h-footer__links" aria-label="Footer">
+    <a href="#">Privacidad</a>
+    <a href="#">Términos</a>
+    <a href="#">Contacto</a>
+  </nav>
+</footer>

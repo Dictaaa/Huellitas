@@ -1,0 +1,108 @@
+<!-- src/app/features/pets/pages/pet-profile/pet-profile.html -->
+
+<!-- LOADING -->
+<div class="profile-loading" *ngIf="state() === 'loading'">
+  <div class="profile-loading__spinner"></div>
+  <p>Buscando a tu mascota...</p>
+</div>
+
+<!-- NOT FOUND -->
+<div class="profile-error" *ngIf="state() === 'not-found'">
+  <span class="profile-error__icon">🐾</span>
+  <h2>Perfil no encontrado</h2>
+  <p>Este QR no está registrado en Huellita o el perfil fue eliminado.</p>
+  <a href="/" class="btn-error">Ir a Huellita</a>
+</div>
+
+<!-- ERROR GENÉRICO -->
+<div class="profile-error" *ngIf="state() === 'error'">
+  <span class="profile-error__icon">⚠️</span>
+  <h2>Algo salió mal</h2>
+  <p>No pudimos cargar el perfil. Intenta de nuevo en un momento.</p>
+  <a href="." class="btn-error">Reintentar</a>
+</div>
+
+<!-- ÉXITO -->
+<ng-container *ngIf="state() === 'success' && pet() as p">
+
+  <!-- Banner perdido -->
+  <div class="profile-lost-alert" *ngIf="isLost()">
+    <div class="profile-lost-alert__inner">
+      <span class="profile-lost-alert__icon">🚨</span>
+      <div>
+        <strong>¡Esta mascota está perdida!</strong>
+        <p *ngIf="p.lostZone">Última vez vista en {{ p.lostZone }}, {{ p.city }}.</p>
+        <p *ngIf="p.lostSince">Desaparecida desde el {{ p.lostSince | date:'d \'de\' MMMM yyyy' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="profile-page" [class.profile-page--public]="isPublicView">
+
+    <!-- Tarjeta de mascota -->
+    <div class="profile-page__card">
+      <app-pet-card
+        [pet]="p"
+        [mode]="isPublicView ? 'public' : 'owned'">
+      </app-pet-card>
+    </div>
+
+    <!-- Panel lateral -->
+    <div class="profile-page__side">
+
+      <!-- QR para el dueño -->
+      <div class="profile-qr-section" *ngIf="!isPublicView">
+        <h3 class="profile-section-title">Código QR de {{ p.name }}</h3>
+        <p class="profile-section-sub">Descárgalo e imprímelo para el collar.</p>
+        <app-qr-card
+          [token]="p.token"
+          [petName]="p.name"
+          [petEmoji]="p.emoji"
+          [accentColor]="p.color"
+          [showDownload]="true">
+        </app-qr-card>
+      </div>
+
+      <!-- Caja de ayuda para quien encontró la mascota -->
+      <div class="profile-found-box" *ngIf="isPublicView">
+        <h3>¿Encontraste a {{ p.name }}?</h3>
+        <p>
+          Usa los botones para avisar al dueño.
+          Cada segundo cuenta cuando una mascota está perdida 🐾
+        </p>
+
+        <div class="profile-found-box__actions">
+          <a class="btn-wa"
+            [href]="whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer">
+            💬 WhatsApp al dueño
+          </a>
+          <a class="btn-call"
+            [href]="callUrl"
+            *ngIf="!p.owner.hidePhone">
+            📞 Llamar ahora
+          </a>
+        </div>
+
+        <div class="profile-found-box__tips">
+          <p class="profile-found-box__tip-title">Mientras esperas al dueño:</p>
+          <ul>
+            <li>🏠 Lleva a {{ p.name }} a un lugar seguro y fresco.</li>
+            <li>💧 Ofrécele agua si tiene sed.</li>
+            <li>🚫 No le des comida sin saber sus alergias.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Promo Huellita -->
+      <div class="profile-promo" *ngIf="isPublicView">
+        <p class="profile-promo__text">¿Tu mascota tiene su perfil Huellita?</p>
+        <a href="/">🐾 Crear perfil gratis</a>
+      </div>
+
+    </div>
+  </div>
+
+</ng-container>

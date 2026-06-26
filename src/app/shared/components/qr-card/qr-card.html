@@ -1,0 +1,43 @@
+<!-- src/app/shared/components/qr-card/qr-card.html -->
+
+<div class="qr-card" [style.--accent]="accentColor">
+
+  <!-- Cabecera -->
+  <div class="qr-card__header">
+    <span class="qr-card__emoji">{{ petEmoji }}</span>
+    <div>
+      <p class="qr-card__label">Código QR de</p>
+      <p class="qr-card__name">{{ petName || 'Mi mascota' }}</p>
+    </div>
+  </div>
+
+  <!-- QR generado dinámicamente -->
+  <div class="qr-card__qr-wrapper">
+    <div #qrContainer class="qr-card__qr"></div>
+    <p class="qr-card__hint">Escanéame para conocerme 🐾</p>
+  </div>
+
+  <!-- URL corta -->
+  <div class="qr-card__url">
+    <span class="qr-card__url-text">{{ qrUrl }}</span>
+  </div>
+
+  <!-- Acciones -->
+  <div class="qr-card__actions" *ngIf="showDownload">
+
+    <button class="qr-card__btn qr-card__btn--primary" (click)="downloadQR()">
+      ⬇ Descargar PNG
+    </button>
+
+    <button class="qr-card__btn qr-card__btn--secondary"
+      (click)="copyLink()"
+      [class.qr-card__btn--copied]="copied">
+      {{ copied ? '✓ ¡Copiado!' : '🔗 Copiar link' }}
+    </button>
+
+  </div>
+
+  <!-- Watermark -->
+  <p class="qr-card__brand">🐾 Huellita · huellita.co</p>
+
+</div>

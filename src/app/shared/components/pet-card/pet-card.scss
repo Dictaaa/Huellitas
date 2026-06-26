@@ -1,0 +1,308 @@
+/* src/app/shared/components/pet-card/pet-card.scss */
+
+/* ─────────────────────────────────────────────
+   Variables locales (fallback si el global no carga)
+───────────────────────────────────────────── */
+:host {
+  --accent:          #FF9933;
+  --h-white:         #FFFFFF;
+  --h-black:         #1A1A1A;
+  --h-orange:        #FF9933;
+  --h-orange-light:  #FFF5E0;
+  --h-brown:         #8B5A2B;
+  --h-brown-light:   #F5EDE3;
+  --h-brown-dark:    #5C3A1A;
+  --h-teal:          #32B5BC;
+  --h-teal-light:    #E5F1F3;
+  --h-teal-dark:     #258a90;
+  --h-gray-100:      #F9F7F4;
+  --h-gray-200:      #F0EDE8;
+  --h-gray-400:      #C8C3BB;
+  --h-gray-600:      #8A8078;
+  --h-gray-800:      #3D3530;
+  --h-success:       #3CB878;
+  --h-danger:        #D9534F;
+  --h-radius-sm:     8px;
+  --h-radius-md:     14px;
+  --h-radius-lg:     22px;
+  --h-radius-xl:     32px;
+  --h-radius-pill:   9999px;
+  --h-shadow-sm:     0 4px 16px rgba(139, 90, 43, .10);
+  --h-shadow-md:     0 8px 32px rgba(139, 90, 43, .13);
+  --h-font:          'Inter', 'Segoe UI', system-ui, sans-serif;
+  --h-ease:          .25s cubic-bezier(.4, 0, .2, 1);
+
+  display: block;
+}
+
+/* ─────────────────────────────────────────────
+   CARD WRAPPER
+───────────────────────────────────────────── */
+.pcard {
+  background:     var(--h-white);
+  border-radius:  var(--h-radius-xl);
+  border:         1px solid rgba(0, 0, 0, .07);
+  box-shadow:     var(--h-shadow-md);
+  overflow:       hidden;
+  display:        flex;
+  flex-direction: column;
+  gap:            18px;
+  padding:        24px;
+  max-width:      400px;
+  width:          100%;
+  font-family:    var(--h-font);
+
+  /* Variante perdido */
+  &--lost {
+    border:       2px solid rgba(217, 83, 79, .40);
+  }
+
+  /* Variante adopción */
+  &--adoption {
+    border-color: rgba(255, 153, 51, .25);
+  }
+}
+
+/* ─────────────────────────────────────────────
+   BANNER PERDIDO
+───────────────────────────────────────────── */
+.pcard__lost-banner {
+  background:     var(--h-danger);
+  color:          white;
+  font-size:      12px;
+  font-weight:    700;
+  text-align:     center;
+  padding:        10px 16px;
+  margin:         -24px -24px 0;   // rompe el padding del padre
+  letter-spacing: .5px;
+  line-height:    1.5;
+  animation:      pulseBg 1.8s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────
+   TOP: avatar + identidad
+───────────────────────────────────────────── */
+.pcard__top {
+  display:     flex;
+  align-items: center;
+  gap:         16px;
+}
+
+.pcard__avatar {
+  width:            84px;
+  height:           84px;
+  border-radius:    var(--h-radius-lg);
+  background:       var(--h-orange-light);
+  display:          flex;
+  align-items:      center;
+  justify-content:  center;
+  font-size:        46px;
+  flex-shrink:      0;
+  border:           3px solid rgba(255, 153, 51, .20);
+  line-height:      1;
+}
+
+.pcard__identity {
+  display:        flex;
+  flex-direction: column;
+  gap:            4px;
+  min-width:      0;
+}
+
+.pcard__name {
+  font-size:   22px;
+  font-weight: 800;
+  color:       var(--h-black);
+  margin:      0;
+  line-height: 1.2;
+}
+
+.pcard__breed {
+  font-size:   13px;
+  color:       var(--h-gray-600);
+  margin:      0;
+}
+
+.pcard__badges {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       6px;
+  margin-top: 4px;
+}
+
+/* ─────────────────────────────────────────────
+   BADGES inline
+───────────────────────────────────────────── */
+.badge {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            4px;
+  padding:        4px 12px;
+  border-radius:  var(--h-radius-pill);
+  font-size:      11px;
+  font-weight:    700;
+  letter-spacing: .3px;
+  white-space:    nowrap;
+}
+
+.badge--orange-soft {
+  background: var(--h-orange-light);
+  color:      var(--h-brown-dark);
+}
+
+.badge--teal {
+  background: var(--h-teal-light);
+  color:      var(--h-teal-dark);
+}
+
+.badge--brown {
+  background: var(--h-brown-light);
+  color:      var(--h-brown-dark);
+}
+
+.badge--orange {
+  background: var(--h-orange);
+  color:      white;
+}
+
+/* ─────────────────────────────────────────────
+   STATS grid
+───────────────────────────────────────────── */
+.pcard__stats {
+  display:               grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap:                   8px;
+}
+
+.pcard__stat {
+  background:     var(--h-gray-100);
+  border-radius:  var(--h-radius-sm);
+  padding:        10px 12px;
+  display:        flex;
+  flex-direction: column;
+  gap:            3px;
+}
+
+.pcard__stat-label {
+  font-size:      10px;
+  font-weight:    700;
+  color:          var(--h-gray-600);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.pcard__stat-val {
+  font-size:   14px;
+  font-weight: 700;
+  color:       var(--h-black);
+}
+
+/* ─────────────────────────────────────────────
+   SALUD — tags horizontales
+───────────────────────────────────────────── */
+.pcard__health {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       6px;
+}
+
+.tag {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           4px;
+  padding:       5px 12px;
+  border-radius: var(--h-radius-pill);
+  font-size:     12px;
+  font-weight:   700;
+}
+
+.tag--teal {
+  background: var(--h-teal-light);
+  color:      var(--h-teal-dark);
+}
+
+.tag--brown {
+  background: var(--h-brown-light);
+  color:      var(--h-brown-dark);
+}
+
+.tag--orange {
+  background: var(--h-orange-light);
+  color:      var(--h-brown-dark);
+}
+
+/* ─────────────────────────────────────────────
+   DESCRIPCIÓN
+───────────────────────────────────────────── */
+.pcard__desc {
+  font-size:   14px;
+  line-height: 1.7;
+  color:       var(--h-gray-600);
+  margin:      0;
+}
+
+/* ─────────────────────────────────────────────
+   ACCIONES
+───────────────────────────────────────────── */
+.pcard__actions {
+  display:        flex;
+  flex-direction: column;
+  gap:            10px;
+}
+
+/* botones */
+.btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             8px;
+  padding:         13px 24px;
+  border:          none;
+  border-radius:   var(--h-radius-pill);
+  font-size:       15px;
+  font-weight:     700;
+  font-family:     var(--h-font);
+  cursor:          pointer;
+  text-decoration: none;
+  transition:      transform .25s ease, box-shadow .25s ease;
+  width:           100%;
+
+  &:hover { transform: translateY(-2px); }
+}
+
+.btn--primary {
+  background:  var(--h-orange);
+  color:       white;
+  box-shadow:  0 4px 16px rgba(255, 153, 51, .30);
+
+  &:hover { box-shadow: 0 8px 24px rgba(255, 153, 51, .45); }
+}
+
+.btn--secondary {
+  background: var(--h-white);
+  color:      var(--h-brown);
+  border:     2px solid var(--h-brown);
+
+  &:hover { background: var(--h-brown-light); }
+}
+
+/* ─────────────────────────────────────────────
+   FOOTER de la card
+───────────────────────────────────────────── */
+.pcard__footer {
+  display:         flex;
+  justify-content: space-between;
+  align-items:     center;
+  font-size:       11px;
+  color:           var(--h-gray-400);
+  padding-top:     12px;
+  border-top:      1px solid var(--h-gray-200);
+}
+
+/* ─────────────────────────────────────────────
+   Animación banner perdido
+───────────────────────────────────────────── */
+@keyframes pulseBg {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .82; }
+}

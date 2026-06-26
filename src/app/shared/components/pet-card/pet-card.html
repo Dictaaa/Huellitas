@@ -1,0 +1,112 @@
+<!-- src/app/shared/components/pet-card/pet-card.html -->
+
+<div class="pcard"
+  [class.pcard--lost]="isLost"
+  [class.pcard--adoption]="isAdoption"
+  [style.--accent]="pet.color">
+
+  <!-- Banner de alerta si está perdido -->
+  <div class="pcard__lost-banner" *ngIf="isLost">
+    🚨 MASCOTA PERDIDA · {{ pet.lostZone || pet.city }}
+    <span *ngIf="pet.lostSince"> · desde {{ pet.lostSince | date:'d MMM' }}</span>
+  </div>
+
+  <!-- Avatar + nombre -->
+  <div class="pcard__top">
+    <div class="pcard__avatar">
+      <span>{{ pet.emoji }}</span>
+    </div>
+    <div class="pcard__identity">
+      <h3 class="pcard__name">{{ pet.name }}</h3>
+      <p class="pcard__breed">{{ pet.breed }}</p>
+      <div class="pcard__badges">
+        <span class="badge badge--orange-soft">{{ pet.species }}</span>
+        <span class="badge"
+          [class.badge--teal]="pet.sex === 'Hembra'"
+          [class.badge--brown]="pet.sex === 'Macho'">
+          {{ pet.sex === 'Hembra' ? '♀' : '♂' }} {{ pet.sex }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos rápidos -->
+  <div class="pcard__stats">
+    <div class="pcard__stat">
+      <span class="pcard__stat-label">Edad</span>
+      <span class="pcard__stat-val">{{ pet.age }}</span>
+    </div>
+    <div class="pcard__stat">
+      <span class="pcard__stat-label">Tamaño</span>
+      <span class="pcard__stat-val">{{ pet.size }}</span>
+    </div>
+    <div class="pcard__stat">
+      <span class="pcard__stat-label">Ciudad</span>
+      <span class="pcard__stat-val">{{ pet.city }}</span>
+    </div>
+    <div class="pcard__stat" *ngIf="pet.weight">
+      <span class="pcard__stat-label">Peso</span>
+      <span class="pcard__stat-val">{{ pet.weight }}</span>
+    </div>
+  </div>
+
+  <!-- Salud (chips) -->
+  <div class="pcard__health">
+    <span class="tag tag--teal"   *ngIf="pet.vaccinated">✓ Vacunado</span>
+    <span class="tag tag--brown"  *ngIf="pet.sterilized">✓ Esterilizado</span>
+    <span class="tag tag--orange" *ngIf="pet.bloodType">🩸 {{ pet.bloodType }}</span>
+  </div>
+
+  <!-- Descripción -->
+  <p class="pcard__desc">{{ pet.description }}</p>
+
+  <!-- Acciones según modo -->
+  <div class="pcard__actions">
+
+    <!-- Modo público / perdido: contactar dueño -->
+    <ng-container *ngIf="mode === 'public' || mode === 'lost'">
+      <a class="btn btn--primary w-full"
+        [href]="whatsappUrl"
+        target="_blank"
+        rel="noopener noreferrer">
+        💬 WhatsApp al dueño
+      </a>
+      <a class="btn btn--secondary w-full"
+        [href]="callUrl"
+        *ngIf="!pet.owner.hidePhone">
+        📞 Llamar
+      </a>
+    </ng-container>
+
+    <!-- Modo adopción -->
+    <ng-container *ngIf="isAdoption">
+      <button class="btn btn--primary w-full" (click)="adopt.emit(pet)">
+        ❤️ Quiero adoptarlo
+      </button>
+      <button class="btn btn--secondary w-full" (click)="contact.emit(pet)">
+        💬 Contactar rescatista
+      </button>
+    </ng-container>
+
+    <!-- Modo dueño: gestión -->
+    <ng-container *ngIf="isOwned">
+      <a class="btn btn--primary w-full"
+        [routerLink]="['/mascotas', pet.id]">
+        Ver perfil completo
+      </a>
+      <button class="btn btn--secondary w-full" (click)="edit.emit(pet)">
+        ✏️ Editar
+      </button>
+    </ng-container>
+
+  </div>
+
+  <!-- Footer: Huellita brand -->
+  <div class="pcard__footer">
+    <span>🐾 Huellita</span>
+    <span *ngIf="mode === 'public' || mode === 'lost'">
+      Escanea el collar para más info
+    </span>
+  </div>
+
+</div>
