@@ -1,275 +1,276 @@
-<!-- adoption-list.html -->
+<!-- src/app/features/adoption/pages/adoption-list/adoption-list.html -->
 
-<!-- ═══════════════════════════════════════════
-     HERO BANNER
-═══════════════════════════════════════════ -->
-<section class="adopt-hero">
-  <div class="adopt-hero__content reveal">
-    <span class="badge badge--orange-soft">❤️ Adopciones</span>
+<!-- Hero -->
+<section class="al-hero">
+  <div class="al-hero__content">
+    <span class="al-badge">❤️ Adopciones</span>
     <h1>Encuentra a tu <span>compañero ideal</span></h1>
-    <p>
-      {{ totalCount() }} mascotas esperan un hogar lleno de amor.
-      Filtra, conoce su historia y da el primer paso.
-    </p>
+    <p>{{ total() }} mascotas esperan un hogar lleno de amor</p>
   </div>
 </section>
 
+<!-- ════ BARRA DE FILTROS ════ -->
+<div class="al-filters">
+  <div class="al-filters__bar">
 
-<!-- ═══════════════════════════════════════════
-     BARRA DE BÚSQUEDA + FILTROS
-═══════════════════════════════════════════ -->
-<div class="filters-bar reveal">
-  <div class="container">
-
-    <!-- Búsqueda libre -->
-    <div class="filters-bar__search">
-      <span class="filters-bar__search-icon">🔍</span>
-      <input
-        type="text"
-        class="filters-bar__input"
-        placeholder="Buscar por nombre, raza, ciudad..."
-        [value]="searchQuery()"
-        (input)="onSearchChange($any($event.target).value)"
-      />
+    <!-- Especie -->
+    <div class="al-filter-group">
+      <label class="al-filter-group__label">🐾 Especie</label>
+      <select class="al-filter-group__select"
+        [value]="filterSpecies() ?? ''"
+        (change)="onSpeciesChange($any($event.target).value)">
+        <option value="">Todas</option>
+        <option *ngFor="let s of species()" [value]="s.id">{{ s.name }}</option>
+      </select>
     </div>
 
-    <!-- Filtros en línea -->
-    <div class="filters-bar__selects">
-
-      <div class="filter-group">
-        <label class="filter-group__label">Especie</label>
-        <select class="filter-group__select"
-          [value]="filterSpecies()"
-          (change)="onSpeciesChange($any($event.target).value)">
-          <option *ngFor="let s of speciesOptions" [value]="s">{{ s }}</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label class="filter-group__label">Edad</label>
-        <select class="filter-group__select"
-          [value]="filterAge()"
-          (change)="onAgeChange($any($event.target).value)">
-          <option *ngFor="let a of ageOptions" [value]="a">{{ a }}</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label class="filter-group__label">Sexo</label>
-        <select class="filter-group__select"
-          [value]="filterSex()"
-          (change)="onSexChange($any($event.target).value)">
-          <option *ngFor="let sx of sexOptions" [value]="sx">{{ sx }}</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label class="filter-group__label">Ciudad</label>
-        <select class="filter-group__select"
-          [value]="filterCity()"
-          (change)="onCityChange($any($event.target).value)">
-          <option *ngFor="let c of cityOptions" [value]="c">{{ c }}</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label class="filter-group__label">Ordenar</label>
-        <select class="filter-group__select"
-          [value]="sortBy()"
-          (change)="onSortChange($any($event.target).value)">
-          <option value="reciente">Más reciente</option>
-          <option value="nombre">Nombre A-Z</option>
-          <option value="edad">Más joven</option>
-        </select>
-      </div>
-
+    <!-- Ciudad -->
+    <div class="al-filter-group">
+      <label class="al-filter-group__label">📍 Ciudad</label>
+      <select class="al-filter-group__select"
+        [value]="filterCity()"
+        (change)="onCityChange($any($event.target).value)">
+        <option value="">Todas</option>
+        <option *ngFor="let c of cityList" [value]="c">{{ c }}</option>
+      </select>
     </div>
 
+    <!-- Sexo -->
+    <div class="al-filter-group">
+      <label class="al-filter-group__label">⚥ Sexo</label>
+      <select class="al-filter-group__select"
+        [value]="filterSex()"
+        (change)="onSexChange($any($event.target).value)">
+        <option value="">Todos</option>
+        <option *ngFor="let s of sexOptions" [value]="s.value">{{ s.label }}</option>
+      </select>
+    </div>
+
+    <!-- Edad -->
+    <div class="al-filter-group">
+      <label class="al-filter-group__label">🎂 Edad</label>
+      <select class="al-filter-group__select"
+        [value]="filterMaxAge() ?? ''"
+        (change)="onAgeChange($any($event.target).value)">
+        <option value="">Cualquier edad</option>
+        <option *ngFor="let a of ageOptions" [value]="a.value">{{ a.label }}</option>
+      </select>
+    </div>
+
+    <!-- Vacunado toggle -->
+    <button class="al-filter-toggle"
+      [class.al-filter-toggle--active]="filterVaccinated() !== null"
+      (click)="toggleVaccinated()">
+      💉 Vacunado
+    </button>
+
+    <!-- Esterilizado toggle -->
+    <button class="al-filter-toggle"
+      [class.al-filter-toggle--active]="filterSterilized() !== null"
+      (click)="toggleSterilized()">
+      ✂️ Esterilizado
+    </button>
+
+    <!-- Limpiar -->
+    <button class="al-filter-clear" *ngIf="hasFilters()" (click)="clearFilters()">
+      × Limpiar todo
+    </button>
+
+  </div>
+
+  <!-- Chips de filtros activos -->
+  <div class="al-chips" *ngIf="hasFilters()">
+    <div class="al-chip" *ngFor="let f of activeFilters()">
+      {{ f.label }}
+      <button class="al-chip__remove" (click)="removeFilter(f.key)">×</button>
+    </div>
+    <span class="al-chips__count">
+      {{ total() }} resultado{{ total() !== 1 ? 's' : '' }}
+    </span>
   </div>
 </div>
 
+<!-- Contenido -->
+<div class="al-page">
 
-<!-- ═══════════════════════════════════════════
-     CHIPS DE FILTROS ACTIVOS
-═══════════════════════════════════════════ -->
-<div class="filter-chips container" *ngIf="activeFilters().length > 0">
-  <span class="filter-chips__label">Filtros activos:</span>
-  <span
-    *ngFor="let f of activeFilters()"
-    class="filter-chips__chip">
-    {{ f }}
-  </span>
-  <button class="filter-chips__clear" (click)="clearFilters()">
-    × Limpiar todo
-  </button>
-</div>
-
-
-<!-- ═══════════════════════════════════════════
-     RESULTADOS
-═══════════════════════════════════════════ -->
-<main class="adoption-main container">
-
-  <!-- Contador -->
-  <div class="results-header">
-    <p class="results-header__count">
-      <strong>{{ filteredCount() }}</strong>
-      {{ filteredCount() === 1 ? 'mascota encontrada' : 'mascotas encontradas' }}
-    </p>
+  <!-- Loading -->
+  <div class="al-loading" *ngIf="loading()">
+    <div class="al-spinner"></div>
+    <p>Buscando mascotas...</p>
   </div>
 
-  <!-- Lista -->
-  <div class="pet-list" *ngIf="hasResults(); else emptyState">
+  <!-- Vacío -->
+  <div class="al-empty" *ngIf="!loading() && listings().length === 0">
+    <span>🐾</span>
+    <h3>No hay adopciones con esos filtros</h3>
+    <p>Intenta con otros criterios de búsqueda.</p>
+    <button class="al-btn al-btn--primary" (click)="clearFilters()"
+      *ngIf="hasFilters()">
+      Ver todas
+    </button>
+  </div>
 
-    <article
-      *ngFor="let pet of filteredPets(); trackBy: trackById"
-      class="pet-row reveal"
-      (click)="openDetail(pet)"
-      [class.pet-row--urgent]="pet.urgent"
-      role="button"
-      tabindex="0"
-      [attr.aria-label]="'Ver detalles de ' + pet.name"
-      (keyup.enter)="openDetail(pet)">
+  <!-- Grid -->
+  <div class="al-grid" *ngIf="!loading() && listings().length > 0">
+    <div class="al-card" *ngFor="let item of listings()"
+      (click)="openDetail(item)" role="button" tabindex="0"
+      (keyup.enter)="openDetail(item)">
 
-      <!-- Avatar -->
-      <div class="pet-row__avatar" [style.background]="pet.color + '22'">
-        <span class="pet-row__emoji" [style.color]="pet.color">{{ pet.emoji }}</span>
-        <span class="pet-row__urgent-badge" *ngIf="pet.urgent" title="Urgente">🚨</span>
-      </div>
+      <!-- Foto -->
+      <div class="al-card__photo">
+        <img *ngIf="item.photo_urls?.[0]"
+          [src]="item.photo_urls![0]" [alt]="item.pet_name"/>
+        <span *ngIf="!item.photo_urls?.[0]">{{ getPetEmoji(item) }}</span>
 
-      <!-- Info principal -->
-      <div class="pet-row__info">
-        <div class="pet-row__top">
-          <h3 class="pet-row__name">{{ pet.name }}</h3>
-          <span class="pet-row__species badge badge--orange-soft">{{ pet.species }}</span>
-          <span class="pet-row__sex badge"
-            [class.badge--teal]="pet.sex === 'Hembra'"
-            [class.badge--brown]="pet.sex === 'Macho'">
-            {{ pet.sex === 'Hembra' ? '♀' : '♂' }} {{ pet.sex }}
+        <!-- Badges sobre la foto -->
+        <div class="al-card__badges">
+          <span class="al-badge-pill al-badge-pill--teal" *ngIf="item.vaccinated">
+            💉 Vacunado
+          </span>
+          <span class="al-badge-pill al-badge-pill--brown" *ngIf="item.sterilized">
+            ✂️ Esterilizado
           </span>
         </div>
 
-        <p class="pet-row__breed">{{ pet.breed }} · {{ pet.age }} · {{ pet.size }}</p>
-        <p class="pet-row__desc">{{ pet.description }}</p>
-
-        <div class="pet-row__tags">
-          <span class="tag tag--teal" *ngIf="pet.vaccinated">✓ Vacunado</span>
-          <span class="tag tag--brown" *ngIf="pet.sterilized">✓ Esterilizado</span>
-          <span class="tag tag--gray">📍 {{ pet.city }}</span>
-          <span class="tag tag--gray">🕐 {{ postedLabel(pet.postedDays) }}</span>
-        </div>
+        <!-- Sexo -->
+        <span class="al-card__sex" *ngIf="item.pet_sex">
+          {{ item.pet_sex === 'male' ? '♂' : item.pet_sex === 'female' ? '♀' : '' }}
+        </span>
       </div>
 
-      <!-- Acción -->
-      <div class="pet-row__action">
-        <button class="btn btn--primary btn--sm" (click)="openDetail(pet); $event.stopPropagation()">
-          Quiero adoptarlo
+      <!-- Info -->
+      <div class="al-card__body">
+        <h3>{{ item.pet_name }}</h3>
+        <p class="al-card__meta">
+          {{ item.species?.name }}
+          <span *ngIf="item.pet_age_months">
+            · {{ getAgeLabel(item.pet_age_months) }}
+          </span>
+        </p>
+        <p class="al-card__meta" *ngIf="item.city">📍 {{ item.city }}</p>
+        <p class="al-card__meta" *ngIf="item.organization">
+          🏠 {{ item.organization.name }}
+        </p>
+      </div>
+
+      <div class="al-card__footer">
+        <button class="al-btn al-btn--primary al-btn--sm">
+          ❤️ Quiero adoptarlo
         </button>
-        <span class="pet-row__arrow">›</span>
       </div>
 
-    </article>
-
+    </div>
   </div>
 
-  <!-- Estado vacío -->
-  <ng-template #emptyState>
-    <div class="empty-state">
-      <div class="empty-state__icon">🐾</div>
-      <h3>No encontramos mascotas con esos filtros</h3>
-      <p>Intenta con otros criterios o elimina algunos filtros.</p>
-      <button class="btn btn--primary" (click)="clearFilters()">
-        Ver todas las mascotas
-      </button>
-    </div>
-  </ng-template>
+  <!-- Paginación -->
+  <div class="al-pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button class="al-page-btn" (click)="prevPage()"
+      [disabled]="currentPage() === 1">← Anterior</button>
+    <span class="al-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+    <button class="al-page-btn" (click)="nextPage()"
+      [disabled]="currentPage() === totalPages()">Siguiente →</button>
+  </div>
 
-</main>
+</div>
 
 
-<!-- ═══════════════════════════════════════════
-     PANEL DE DETALLE (slide-over)
-═══════════════════════════════════════════ -->
-<div class="detail-overlay"
-  *ngIf="selectedPet()"
-  (click)="closeDetail()"
-  role="dialog"
-  aria-modal="true"
-  [attr.aria-label]="'Detalle de ' + selectedPet()!.name">
+<!-- ════ PANEL DETALLE ════ -->
+<div class="al-overlay" *ngIf="selectedListing()" (click)="closeDetail()">
+  <aside class="al-panel" (click)="$event.stopPropagation()">
 
-  <aside class="detail-panel" (click)="$event.stopPropagation()">
+    <div class="al-panel__head">
+      <button class="al-panel__close" (click)="closeDetail()">✕</button>
 
-    <!-- Cabecera -->
-    <div class="detail-panel__header" [style.background]="selectedPet()!.color + '18'">
-      <button class="detail-panel__close" (click)="closeDetail()" aria-label="Cerrar">✕</button>
-      <div class="detail-panel__avatar" [style.background]="selectedPet()!.color + '28'">
-        <span>{{ selectedPet()!.emoji }}</span>
-      </div>
-      <h2 class="detail-panel__name">{{ selectedPet()!.name }}</h2>
-      <p class="detail-panel__breed">{{ selectedPet()!.breed }}</p>
-      <span class="badge badge--orange" *ngIf="selectedPet()!.urgent">🚨 Urgente</span>
-    </div>
-
-    <!-- Cuerpo -->
-    <div class="detail-panel__body">
-
-      <!-- Datos rápidos -->
-      <div class="detail-grid">
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Especie</span>
-          <span class="detail-grid__val">{{ selectedPet()!.species }}</span>
-        </div>
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Edad</span>
-          <span class="detail-grid__val">{{ selectedPet()!.age }}</span>
-        </div>
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Sexo</span>
-          <span class="detail-grid__val">{{ selectedPet()!.sex }}</span>
-        </div>
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Tamaño</span>
-          <span class="detail-grid__val">{{ selectedPet()!.size }}</span>
-        </div>
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Ciudad</span>
-          <span class="detail-grid__val">📍 {{ selectedPet()!.city }}</span>
-        </div>
-        <div class="detail-grid__item">
-          <span class="detail-grid__label">Publicado</span>
-          <span class="detail-grid__val">{{ postedLabel(selectedPet()!.postedDays) }}</span>
-        </div>
+      <div class="al-panel__photo">
+        <img *ngIf="selectedListing()!.photo_urls?.[0]"
+          [src]="selectedListing()!.photo_urls![0]"
+          [alt]="selectedListing()!.pet_name"/>
+        <span *ngIf="!selectedListing()!.photo_urls?.[0]">
+          {{ getPetEmoji(selectedListing()!) }}
+        </span>
       </div>
 
-      <!-- Historia -->
-      <div class="detail-section">
-        <h4 class="detail-section__title">Su historia</h4>
-        <p class="detail-section__text">{{ selectedPet()!.description }}</p>
+      <h2>{{ selectedListing()!.pet_name }}</h2>
+      <p>{{ selectedListing()!.species?.name }}</p>
+    </div>
+
+    <div class="al-panel__body">
+
+      <!-- Stats -->
+      <div class="al-panel__stats">
+        <div class="al-panel__stat" *ngIf="selectedListing()!.pet_age_months">
+          <span>Edad</span>
+          <strong>{{ getAgeLabel(selectedListing()!.pet_age_months) }}</strong>
+        </div>
+        <div class="al-panel__stat">
+          <span>Sexo</span>
+          <strong>
+            {{ selectedListing()!.pet_sex === 'male' ? '♂ Macho' :
+               selectedListing()!.pet_sex === 'female' ? '♀ Hembra' : '❓' }}
+          </strong>
+        </div>
+        <div class="al-panel__stat" *ngIf="selectedListing()!.city">
+          <span>Ciudad</span>
+          <strong>{{ selectedListing()!.city }}</strong>
+        </div>
       </div>
 
       <!-- Salud -->
-      <div class="detail-section">
-        <h4 class="detail-section__title">Estado de salud</h4>
-        <div class="detail-health">
-          <div class="detail-health__item" [class.detail-health__item--ok]="selectedPet()!.vaccinated">
-            <span>💉</span>
-            <span>{{ selectedPet()!.vaccinated ? 'Vacunado' : 'Sin vacunas' }}</span>
-          </div>
-          <div class="detail-health__item" [class.detail-health__item--ok]="selectedPet()!.sterilized">
-            <span>✂️</span>
-            <span>{{ selectedPet()!.sterilized ? 'Esterilizado' : 'Sin esterilizar' }}</span>
-          </div>
+      <div class="al-panel__health">
+        <div class="al-panel__health-item"
+          [class.al-panel__health-item--ok]="selectedListing()!.vaccinated">
+          💉 {{ selectedListing()!.vaccinated ? 'Vacunado' : 'Sin vacunas registradas' }}
+        </div>
+        <div class="al-panel__health-item"
+          [class.al-panel__health-item--ok]="selectedListing()!.sterilized">
+          ✂️ {{ selectedListing()!.sterilized ? 'Esterilizado' : 'Sin esterilizar' }}
         </div>
       </div>
 
-      <!-- CTA -->
-      <div class="detail-cta">
-        <button class="btn btn--primary w-full">
-          ❤️ Quiero adoptarlo
-        </button>
-        <button class="btn btn--secondary w-full" style="margin-top: 10px;">
-          💬 Contactar al rescatista
-        </button>
+      <!-- Descripción -->
+      <div class="al-panel__desc" *ngIf="selectedListing()!.pet_description">
+        <h4>Su historia</h4>
+        <p>{{ selectedListing()!.pet_description }}</p>
+      </div>
+
+      <!-- Organización -->
+      <div class="al-panel__org" *ngIf="selectedListing()!.organization">
+        🏠 Publicado por <strong>{{ selectedListing()!.organization!.name }}</strong>
+        <span *ngIf="selectedListing()!.organization!.city">
+          · {{ selectedListing()!.organization!.city }}
+        </span>
+      </div>
+
+      <!-- Éxito -->
+      <div class="al-panel__success" *ngIf="applySuccess()">
+        🎉 ¡Solicitud enviada! El rescatista te contactará pronto.
+      </div>
+
+      <!-- Error -->
+      <div class="al-panel__error" *ngIf="applyError()">
+        ⚠️ {{ applyError() }}
+      </div>
+
+      <!-- Formulario solicitud -->
+      <div class="al-panel__apply" *ngIf="!applySuccess()">
+        <h4>¿Por qué quieres adoptarlo?</h4>
+        <form [formGroup]="applyForm">
+          <textarea class="al-textarea"
+            formControlName="message"
+            placeholder="Cuéntale al rescatista por qué serías un buen hogar (opcional)..."
+            rows="3"></textarea>
+        </form>
+
+        <div class="al-panel__apply-btns">
+          <button class="al-btn al-btn--primary" (click)="apply()"
+            [disabled]="applying()">
+            <span *ngIf="!applying()">❤️ Quiero adoptarlo</span>
+            <span *ngIf="applying()" class="al-spinner al-spinner--sm"></span>
+          </button>
+          <p class="al-panel__apply-note" *ngIf="!auth.isLoggedIn()">
+            Debes <a routerLink="/login">iniciar sesión</a> para solicitar adopción.
+          </p>
+        </div>
       </div>
 
     </div>

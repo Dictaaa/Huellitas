@@ -1,1 +1,99 @@
-<p>dashboard works!</p>
+<!-- src/app/features/dashboard/pages/dashboard/dashboard.html -->
+
+<div class="ds-shell">
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="ds-topbar">
+
+    <div class="ds-topbar__left">
+      <!-- Burger -->
+      <button class="ds-topbar__burger" (click)="toggleSidebar()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+      <!-- Logo -->
+      <a class="ds-topbar__logo" routerLink="/dashboard">
+        🐾 <span>Huellita</span>
+      </a>
+    </div>
+
+    <div class="ds-topbar__right">
+      <!-- Ir al sitio -->
+      <a class="ds-topbar__icon-btn" routerLink="/" title="Ir al inicio">🏠</a>
+
+      <!-- Avatar + dropdown -->
+      <div class="ds-topbar__user" (click)="dropdownOpen.update(v => !v)"
+        [class.ds-topbar__user--open]="dropdownOpen()">
+        <div class="ds-avatar">{{ initials }}</div>
+        <span class="ds-topbar__name">{{ userName }}</span>
+        <span class="ds-topbar__chevron">{{ dropdownOpen() ? '▲' : '▼' }}</span>
+      </div>
+
+      <!-- Dropdown -->
+      <div class="ds-dropdown" *ngIf="dropdownOpen()">
+        <div class="ds-dropdown__header">
+          <div class="ds-avatar ds-avatar--lg">{{ initials }}</div>
+          <div>
+            <p class="ds-dropdown__name">{{ userName }}</p>
+            <p class="ds-dropdown__email">{{ userEmail }}</p>
+          </div>
+        </div>
+        <div class="ds-dropdown__divider"></div>
+        <a class="ds-dropdown__item" routerLink="/dashboard/perfil"
+          (click)="closeDropdown()">
+          👤 Mi perfil
+        </a>
+        <div class="ds-dropdown__divider"></div>
+        <button class="ds-dropdown__item ds-dropdown__item--danger"
+          (click)="logout()">
+          🚪 Cerrar sesión
+        </button>
+      </div>
+
+      <!-- Backdrop dropdown -->
+      <div class="ds-backdrop" *ngIf="dropdownOpen()" (click)="closeDropdown()"></div>
+    </div>
+
+  </header>
+
+  <!-- ══ BODY = sidebar + contenido ══ -->
+  <div class="ds-body">
+
+    <!-- Overlay mobile -->
+    <div class="ds-overlay"
+      *ngIf="isMobile() && sidebarOpen()"
+      (click)="toggleSidebar()">
+    </div>
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="ds-sidebar" [class.ds-sidebar--open]="sidebarOpen()">
+      <nav class="ds-sidebar__nav">
+        <ul>
+          <li *ngFor="let item of navItems">
+            <a class="ds-sidebar__link"
+              [routerLink]="item.path"
+              routerLinkActive="ds-sidebar__link--active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+              (click)="isMobile() && toggleSidebar()">
+              <span class="ds-sidebar__icon">{{ item.icon }}</span>
+              <span class="ds-sidebar__label">{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="ds-sidebar__footer">
+        <a class="ds-sidebar__link ds-sidebar__link--muted" routerLink="/">
+          <span class="ds-sidebar__icon">🌐</span>
+          <span class="ds-sidebar__label">Ir al sitio</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ══ CONTENIDO ══ -->
+    <main class="ds-main">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

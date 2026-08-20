@@ -1,0 +1,175 @@
+<!-- src/app/features/dashboard/pages/plan/dashboard-plan.html -->
+
+<div class="dp-plan">
+
+  <div class="dp-plan__header">
+    <h1 class="dp-plan__title">Mi plan 💳</h1>
+    <p class="dp-plan__sub">Gestiona tu suscripción y mascotas incluidas</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="dp-loading" *ngIf="loading()">
+    <div class="dp-spinner"></div>
+    <p>Cargando tu plan...</p>
+  </div>
+
+  <!-- Sin suscripción -->
+  <div class="dp-no-sub" *ngIf="!loading() && noSub()">
+    <span class="dp-no-sub__icon">🐾</span>
+    <h3>No tienes un plan activo</h3>
+    <p>Elige un plan para registrar mascotas y activar su QR.</p>
+    <a class="dp-btn dp-btn--primary" routerLink="/planes">
+      Ver planes disponibles →
+    </a>
+  </div>
+
+  <!-- Suscripción activa -->
+  <ng-container *ngIf="!loading() && sub() as s">
+
+    <!-- Card del plan actual -->
+    <div class="dp-sub-card">
+
+      <div class="dp-sub-card__head">
+        <div>
+          <p class="dp-sub-card__label">Plan actual</p>
+          <h2 class="dp-sub-card__name">{{ s.plan.name }}</h2>
+          <span class="dp-sub-card__status">{{ getStatusLabel(s) }}</span>
+        </div>
+        <div class="dp-sub-card__price">
+          <span>{{ formatPrice(s.plan) }}</span>
+          <small>{{ s.plan.billing_period === 'yearly' ? '/ año' : s.plan.billing_period === 'monthly' ? '/ mes' : '' }}</small>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="dp-sub-stats">
+        <div class="dp-sub-stat">
+          <span class="dp-sub-stat__num">{{ s.pets_used }}</span>
+          <span class="dp-sub-stat__label">Mascotas registradas</span>
+        </div>
+        <div class="dp-sub-stat">
+          <span class="dp-sub-stat__num">{{ s.pets_available }}</span>
+          <span class="dp-sub-stat__label">Disponibles</span>
+        </div>
+        <div class="dp-sub-stat">
+          <span class="dp-sub-stat__num">{{ s.days_remaining ?? '∞' }}</span>
+          <span class="dp-sub-stat__label">Días restantes</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso mascotas -->
+      <div class="dp-sub-progress">
+        <div class="dp-sub-progress__label">
+          <span>Mascotas usadas</span>
+          <span>{{ s.pets_used }} / {{ s.plan.max_pets }}</span>
+        </div>
+        <div class="dp-sub-progress__bar">
+          <div class="dp-sub-progress__fill"
+            [style.width.%]="(s.pets_used / s.plan.max_pets) * 100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Fechas -->
+      <div class="dp-sub-dates" *ngIf="s.ends_at">
+        <div class="dp-sub-date">
+          <span>Inicio</span>
+          <strong>{{ s.starts_at | date:"d MMM yyyy" }}</strong>
+        </div>
+        <div class="dp-sub-date">
+          <span>Vence</span>
+          <strong>{{ s.ends_at | date:"d MMM yyyy" }}</strong>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="dp-sub-actions">
+        <button class="dp-btn dp-btn--primary" (click)="openChangePlan()">
+          🔄 Cambiar plan
+        </button>
+        <button class="dp-btn dp-btn--ghost" (click)="cancelConfirm.set(true)">
+          Cancelar suscripción
+        </button>
+      </div>
+
+      <!-- Éxito cambio de plan -->
+      <div class="dp-success" *ngIf="upgradeSuccess()">
+        ✅ Plan actualizado correctamente
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</div>
+
+
+<!-- ════════ MODAL CAMBIAR PLAN ════════ -->
+<div class="dp-overlay" *ngIf="changePlanOpen()" (click)="changePlanOpen.set(false)">
+  <div class="dp-modal" (click)="$event.stopPropagation()">
+
+    <div class="dp-modal__head">
+      <h2>Cambiar plan</h2>
+      <button class="dp-modal__close" (click)="changePlanOpen.set(false)">✕</button>
+    </div>
+
+    <div class="dp-modal__body">
+
+      <div class="dp-plan-error" *ngIf="upgradeError()">
+        ⚠️ {{ upgradeError() }}
+      </div>
+
+      <div class="dp-plan-list">
+        <div class="dp-plan-item"
+          *ngFor="let plan of plans()"
+          [class.dp-plan-item--current]="isCurrentPlan(plan)">
+
+          <div class="dp-plan-item__info">
+            <p class="dp-plan-item__name">{{ plan.name }}</p>
+            <p class="dp-plan-item__pets">🐾 {{ plan.max_pets }} {{ plan.max_pets === 1 ? 'mascota' : 'mascotas' }}</p>
+          </div>
+
+          <div class="dp-plan-item__price">{{ formatPrice(plan) }}</div>
+
+          <button class="dp-plan-item__btn"
+            *ngIf="!isCurrentPlan(plan)"
+            (click)="selectNewPlan(plan)"
+            [disabled]="selecting() !== null">
+            <span *ngIf="selecting() !== plan.id">Elegir</span>
+            <span *ngIf="selecting() === plan.id" class="dp-spinner dp-spinner--sm"></span>
+          </button>
+
+          <span class="dp-plan-item__current" *ngIf="isCurrentPlan(plan)">
+            ✓ Actual
+          </span>
+
+        </div>
+      </div>
+
+      <p class="dp-modal__note">
+        💡 Al cambiar de plan se cancela el actual y se activa el nuevo inmediatamente.
+      </p>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ MODAL CANCELAR ════════ -->
+<div class="dp-overlay" *ngIf="cancelConfirm()" (click)="cancelConfirm.set(false)">
+  <div class="dp-confirm" (click)="$event.stopPropagation()">
+    <span>⚠️</span>
+    <h3>¿Cancelar suscripción?</h3>
+    <p>Tu plan seguirá activo hasta el final del período pagado. No se realizará ningún cobro adicional.</p>
+    <div class="dp-confirm__btns">
+      <button class="dp-btn dp-btn--ghost" (click)="cancelConfirm.set(false)">
+        Volver
+      </button>
+      <button class="dp-btn dp-btn--danger" (click)="cancelSubscription()"
+        [disabled]="cancelling()">
+        <span *ngIf="!cancelling()">Sí, cancelar</span>
+        <span *ngIf="cancelling()" class="dp-spinner dp-spinner--sm"></span>
+      </button>
+    </div>
+  </div>
+</div>

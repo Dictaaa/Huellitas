@@ -1,1 +1,193 @@
-<p>lost-list works!</p>
+<!-- src/app/features/lost-pets/pages/lost-list/lost-list.html -->
+
+<!-- Hero -->
+<section class="ll-hero">
+  <div class="ll-hero__content">
+    <span class="ll-badge">🔍 Mascotas perdidas</span>
+    <h1>Ayuda a reunir <span>familias</span></h1>
+    <p>{{ total() }} mascotas reportadas como perdidas. Si reconoces alguna, contacta al dueño.</p>
+  </div>
+</section>
+
+<!-- Filtros -->
+<div class="ll-filters">
+  <div class="ll-filters__inner">
+
+    <div class="ll-filter-group">
+      <label>Especie</label>
+      <select [value]="filterSpecies() ?? ''"
+        (change)="onSpeciesChange($any($event.target).value)">
+        <option value="">Todas</option>
+        <option *ngFor="let s of species()" [value]="s.id">{{ s.name }}</option>
+      </select>
+    </div>
+
+    <div class="ll-filter-group">
+      <label>Ciudad</label>
+      <select [value]="filterCity()"
+        (change)="onCityChange($any($event.target).value)">
+        <option value="">Todas</option>
+        <option *ngFor="let c of cityList" [value]="c">{{ c }}</option>
+      </select>
+    </div>
+
+    <button class="ll-clear-btn" *ngIf="hasActiveFilters()" (click)="clearFilters()">
+      × Limpiar
+    </button>
+
+  </div>
+</div>
+
+<!-- Contenido -->
+<div class="ll-page">
+
+  <!-- Loading -->
+  <div class="ll-loading" *ngIf="loading()">
+    <div class="ll-spinner"></div>
+    <p>Buscando...</p>
+  </div>
+
+  <!-- Vacío -->
+  <div class="ll-empty" *ngIf="!loading() && reports().length === 0">
+    <span>🐾</span>
+    <h3>No hay mascotas perdidas reportadas</h3>
+    <p *ngIf="hasActiveFilters()">Intenta con otros filtros.</p>
+    <button class="ll-btn ll-btn--primary" (click)="clearFilters()"
+      *ngIf="hasActiveFilters()">
+      Ver todas
+    </button>
+  </div>
+
+  <!-- Grid -->
+  <div class="ll-grid" *ngIf="!loading() && reports().length > 0">
+
+    <div class="ll-card" *ngFor="let r of reports()"
+      (click)="openDetail(r)" role="button" tabindex="0"
+      (keyup.enter)="openDetail(r)">
+
+      <!-- Banner urgente -->
+      <div class="ll-card__banner">
+        🚨 PERDIDA · {{ getDaysLost(r.lost_at) }}
+      </div>
+
+      <!-- Foto -->
+      <div class="ll-card__photo">
+        <img *ngIf="r.pet.photo_url" [src]="r.pet.photo_url" [alt]="r.pet.name"/>
+        <span *ngIf="!r.pet.photo_url">{{ getPetEmoji(r) }}</span>
+      </div>
+
+      <!-- Info -->
+      <div class="ll-card__body">
+        <h3>{{ r.pet.name }}</h3>
+        <p class="ll-card__meta">
+          {{ r.pet.species?.name }}
+          <span *ngIf="r.pet.breed"> · {{ r.pet.breed.name }}</span>
+        </p>
+        <p class="ll-card__meta" *ngIf="r.last_seen_location">
+          📍 {{ r.last_seen_location }}
+        </p>
+      </div>
+
+      <div class="ll-card__footer">
+        <button class="ll-btn ll-btn--found ll-btn--sm">
+          📞 Contactar dueño
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Paginación -->
+  <div class="ll-pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button class="ll-page-btn" (click)="prevPage()"
+      [disabled]="currentPage() === 1">← Anterior</button>
+    <span class="ll-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+    <button class="ll-page-btn" (click)="nextPage()"
+      [disabled]="currentPage() === totalPages()">Siguiente →</button>
+  </div>
+
+</div>
+
+
+<!-- ════════ PANEL DETALLE ════════ -->
+<div class="ll-overlay" *ngIf="selected()" (click)="closeDetail()">
+  <aside class="ll-panel" (click)="$event.stopPropagation()">
+
+    <div class="ll-panel__lost-bar">
+      🚨 MASCOTA PERDIDA · {{ getDaysLost(selected()!.lost_at) }}
+    </div>
+
+    <div class="ll-panel__head">
+      <button class="ll-panel__close" (click)="closeDetail()">✕</button>
+
+      <div class="ll-panel__photo">
+        <img *ngIf="selected()!.pet.photo_url"
+          [src]="selected()!.pet.photo_url" [alt]="selected()!.pet.name"/>
+        <span *ngIf="!selected()!.pet.photo_url">{{ getPetEmoji(selected()!) }}</span>
+      </div>
+
+      <h2>{{ selected()!.pet.name }}</h2>
+      <p>
+        {{ selected()!.pet.species?.name }}
+        <span *ngIf="selected()!.pet.breed"> · {{ selected()!.pet.breed!.name }}</span>
+      </p>
+    </div>
+
+    <div class="ll-panel__body">
+
+      <!-- Datos -->
+      <div class="ll-panel__info">
+        <div class="ll-panel__info-row" *ngIf="selected()!.last_seen_location">
+          <span>📍 Última ubicación</span>
+          <strong>{{ selected()!.last_seen_location }}</strong>
+        </div>
+        <div class="ll-panel__info-row">
+          <span>📅 Desaparecida</span>
+          <strong>{{ selected()!.lost_at | date:"d 'de' MMMM yyyy" }}</strong>
+        </div>
+        <div class="ll-panel__info-row" *ngIf="selected()!.contact_name">
+          <span>👤 Contacto</span>
+          <strong>{{ selected()!.contact_name }}</strong>
+        </div>
+      </div>
+
+      <!-- Descripción -->
+      <div class="ll-panel__desc" *ngIf="selected()!.description">
+        <h4>Descripción</h4>
+        <p>{{ selected()!.description }}</p>
+      </div>
+
+      <!-- Consejos -->
+      <div class="ll-panel__tips">
+        <p class="ll-panel__tips-title">Si la encontraste:</p>
+        <ul>
+          <li>🏠 Llévala a un lugar seguro</li>
+          <li>💧 Ofrécele agua</li>
+          <li>📱 Contacta al dueño por WhatsApp</li>
+        </ul>
+      </div>
+
+      <!-- Botones contacto -->
+      <div class="ll-panel__actions">
+        <a class="ll-btn ll-btn--whatsapp"
+          *ngIf="selected()!.contact_phone"
+          [href]="getWhatsAppUrl(selected()!)"
+          target="_blank" rel="noopener">
+          💬 WhatsApp al dueño
+        </a>
+        <a class="ll-btn ll-btn--call"
+          *ngIf="selected()!.contact_phone"
+          [href]="'tel:+57' + selected()!.contact_phone">
+          📞 Llamar
+        </a>
+        <p class="ll-panel__no-contact"
+          *ngIf="!selected()!.contact_phone">
+          El dueño no dejó datos de contacto público.
+          Si la encontraste, escanea su QR si tiene collar.
+        </p>
+      </div>
+
+    </div>
+  </aside>
+</div>

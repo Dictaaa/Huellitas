@@ -11,13 +11,14 @@
   <ul class="h-nav__links">
     <li><a href="#como-funciona">Cómo funciona</a></li>
     <li><a href="#funcionalidades">Funcionalidades</a></li>
-    <li><a href="#adopciones">Adopciones</a></li>
-    <li><a href="#precios">Precios</a></li>
+    <li><a href="/adopciones">Adopciones</a></li>
+    <li><a href="/mascotas-perdidas">Mascotas perdidas</a></li>
+    <li><a href="/planes">Precios</a></li>
   </ul>
 
-  <button class="btn btn--primary btn--sm">
-    Comenzar gratis
-  </button>
+  <button class="btn btn--primary btn--sm" (click)="goToStart()">
+  Comenzar
+</button>
 </nav>
 
 
@@ -49,13 +50,13 @@
 
     <div class="hero__actions">
       <!-- → dashboard para crear perfil -->
-      <button class="btn btn--primary btn--lg" routerLink="/dashboard">
-        Crear perfil gratis 🐶
-      </button>
+      <button class="btn btn--lg btn--cta" (click)="goToStart()">
+  Crear Huellita 🐾
+</button>
       <!-- → página de adopciones -->
       <button class="btn btn--secondary btn--lg" routerLink="/adopciones">
-        Ver adopciones ❤️
-      </button>
+  Ver adopciones ❤️
+</button>
     </div>
 
   </div>
@@ -148,7 +149,7 @@
     <div class="section-header reveal">
       <span class="section-header__label">¿Cómo funciona?</span>
       <h2 class="section-header__title">
-        Tres pasos, <span>infinita tranquilidad</span>
+        Cuatro pasos, <span>infinita tranquilidad</span>
       </h2>
       <p class="section-header__sub">
         En menos de 5 minutos tu mascota tiene su identidad digital lista.
@@ -335,14 +336,13 @@
     <p>Una huellita digital que permanece para siempre 🐾</p>
 
     <div class="cta-section__buttons">
-      <button class="btn btn--lg btn--cta">
-        Crear Huellita gratis 🐶
+      <button class="btn btn--lg btn--cta" (click)="goToStart()">
+        Crear Huellita 🐾
       </button>
-      <button class="btn btn--lg btn--ghost">
+      <button class="btn btn--lg btn--ghost" (click)="goToPlans()">
         Ver planes y precios
       </button>
     </div>
-
   </div>
 </section>
 
@@ -354,8 +354,8 @@
   <span class="h-footer__logo">🐾 Huellita</span>
   <span>© 2025 Huellita Colombia · Hecho con ❤️ para las familias colombianas</span>
   <nav class="h-footer__links" aria-label="Footer">
-    <a href="#">Privacidad</a>
-    <a href="#">Términos</a>
-    <a href="#">Contacto</a>
+    <a routerLink="/politica-privacidad" class="field__link" target="_blank">Privacidad</a>
+    <a routerLink="/terminos" class="field__link" target="_blank">Términos</a>
+    <a routerLink="/contacto" class="field__link" target="_blank">Contacto</a>
   </nav>
 </footer>

@@ -1,0 +1,435 @@
+/* src/app/features/admin/pages/sin-placa/admin-sin-placa.scss */
+
+:host {
+  display: block;
+  --blue:         #3B82F6;
+  --blue-light:   #EFF6FF;
+  --orange:       #FF9933;
+  --orange-light: #FFF5E0;
+  --green:        #10B981;
+  --green-light:  #ECFDF5;
+  --white:        #FFFFFF;
+  --black:        #0F172A;
+  --gray-50:      #F8FAFC;
+  --gray-100:     #F1F5F9;
+  --gray-200:     #E2E8F0;
+  --gray-400:     #94A3B8;
+  --gray-600:     #64748B;
+  --gray-800:     #1E293B;
+  --danger:       #EF4444;
+  --danger-light: #FEF2F2;
+  --warning:      #F59E0B;
+  --warning-light:#FFFBEB;
+  --whatsapp:     #25D366;
+  --radius-sm:    8px;
+  --radius-md:    12px;
+  --radius-lg:    18px;
+  --radius-pill:  9999px;
+  --shadow-sm:    0 1px 3px rgba(0,0,0,.10);
+  --shadow-md:    0 4px 16px rgba(0,0,0,.12);
+  --font:         'Inter','Segoe UI',system-ui,sans-serif;
+  --ease:         .2s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Page ── */
+.asp {
+  display:        flex;
+  flex-direction: column;
+  gap:            20px;
+  font-family:    var(--font);
+
+  &__header {
+    display:         flex;
+    align-items:     flex-start;
+    justify-content: space-between;
+    gap:             16px;
+    flex-wrap:       wrap;
+  }
+
+  &__title { font-size: clamp(20px,3vw,26px); font-weight: 800; color: var(--black); margin: 0 0 4px; }
+  &__sub   { font-size: 14px; color: var(--gray-600); margin: 0; }
+
+  &__header-stats { display: flex; gap: 10px; align-items: center; }
+}
+
+/* ── Stat pill ── */
+.asp-stat-pill {
+  display:       flex;
+  align-items:   center;
+  gap:           10px;
+  background:    var(--warning-light);
+  border:        1.5px solid rgba(245,158,11,.25);
+  border-radius: var(--radius-pill);
+  padding:       8px 16px;
+  font-size:     13px;
+  color:         #92400E;
+  font-family:   var(--font);
+
+  strong { font-size: 20px; font-weight: 800; }
+}
+
+/* ── Filtros ── */
+.asp-filters {
+  display:     flex;
+  gap:         10px;
+  flex-wrap:   wrap;
+  align-items: center;
+}
+
+.asp-filter__input {
+  padding:       9px 13px;
+  border:        1.5px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  font-size:     13px;
+  font-family:   var(--font);
+  color:         var(--black);
+  background:    var(--white);
+  outline:       none;
+  min-width:     200px;
+  transition:    border-color var(--ease);
+
+  &:focus { border-color: var(--blue); }
+}
+
+/* ── Loading ── */
+.asp-loading {
+  text-align:  center;
+  padding:     40px;
+  color:       var(--gray-600);
+  font-family: var(--font);
+}
+
+.asp-spinner {
+  width:         32px; height: 32px;
+  border:        3px solid var(--gray-200);
+  border-top:    3px solid var(--orange);
+  border-radius: 50%;
+  animation:     spin .75s linear infinite;
+  margin:        0 auto 12px;
+
+  &--sm {
+    width:        16px; height: 16px;
+    border-width: 2px;
+    border-color: rgba(255,255,255,.4);
+    border-top-color: white;
+    margin:       0;
+    display:      inline-block;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Vacío ── */
+.asp-empty {
+  text-align:  center;
+  padding:     60px 20px;
+  font-family: var(--font);
+
+  span { font-size: 52px; display: block; margin-bottom: 14px; }
+  h3   { font-size: 20px; font-weight: 800; color: var(--black); margin: 0 0 8px; }
+  p    { font-size: 14px; color: var(--gray-600); margin: 0; }
+}
+
+/* ── Grid ── */
+.asp-grid {
+  display:               grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap:                   16px;
+}
+
+/* ── Card ── */
+.asp-card {
+  background:    var(--white);
+  border-radius: var(--radius-lg);
+  border:        1px solid var(--gray-200);
+  box-shadow:    var(--shadow-sm);
+  overflow:      hidden;
+  display:       flex;
+  flex-direction:column;
+  position:      relative;
+  transition:    box-shadow var(--ease);
+
+  &:hover { box-shadow: var(--shadow-md); }
+
+  &--no-plan {
+    border-color: rgba(245,158,11,.35);
+    background:   #FFFBEB;
+  }
+
+  &__no-plan-badge {
+    background:     var(--warning-light);
+    color:          #92400E;
+    padding:        6px 14px;
+    font-size:      11px;
+    font-weight:    700;
+    text-align:     center;
+    border-bottom:  1px solid rgba(245,158,11,.20);
+  }
+
+  &__photo {
+    height:          130px;
+    background:      var(--orange-light);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    font-size:       60px;
+    overflow:        hidden;
+    flex-shrink:     0;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__body {
+    padding: 14px 16px;
+    flex:    1;
+    display: flex;
+    flex-direction: column;
+    gap:     8px;
+  }
+
+  &__name  { font-size: 16px; font-weight: 800; color: var(--black); margin: 0; }
+  &__breed { font-size: 13px; color: var(--gray-600); margin: 0; }
+  &__date  { font-size: 11px; margin: 4px 0 0; }
+
+  &__owner {
+    display:       flex;
+    align-items:   flex-start;
+    gap:           10px;
+    padding:       10px 12px;
+    background:    var(--gray-50);
+    border-radius: var(--radius-md);
+    border:        1px solid var(--gray-200);
+  }
+
+  &__actions {
+    padding:        0 16px 14px;
+    display:        flex;
+    flex-wrap:      wrap;
+    gap:            8px;
+    border-top:     1px solid var(--gray-100);
+    padding-top:    12px;
+    margin-top:     4px;
+  }
+}
+
+/* ── Owner ── */
+.asp-owner-avatar {
+  width:           32px; height: 32px;
+  border-radius:   50%;
+  background:      var(--blue);
+  color:           white;
+  font-size:       12px;
+  font-weight:     700;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  flex-shrink:     0;
+}
+
+.asp-owner-name { font-size: 13px; font-weight: 700; color: var(--black); margin: 0 0 2px; }
+.asp-muted      { font-size: 12px; color: var(--gray-400); margin: 0; }
+
+/* ── Plan badge ── */
+.asp-plan-badge {
+  font-size:     11px;
+  font-weight:   700;
+  padding:       4px 10px;
+  border-radius: var(--radius-pill);
+  display:       inline-block;
+  width:         fit-content;
+
+  &--ok   { background: var(--green-light);  color: var(--green);   }
+  &--none { background: var(--danger-light); color: var(--danger);  }
+}
+
+/* ── Botones ── */
+.asp-btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             6px;
+  padding:         9px 16px;
+  border-radius:   var(--radius-pill);
+  font-size:       13px;
+  font-weight:     700;
+  font-family:     var(--font);
+  cursor:          pointer;
+  border:          none;
+  text-decoration: none;
+  white-space:     nowrap;
+  transition:      transform var(--ease), opacity var(--ease);
+
+  &:hover:not(:disabled) { transform: translateY(-1px); }
+  &:disabled { opacity: .50; cursor: not-allowed; }
+
+  &--primary {
+    background: var(--blue);
+    color:      white;
+    box-shadow: 0 2px 8px rgba(59,130,246,.25);
+  }
+
+  &--ghost {
+    background: var(--white);
+    color:      var(--gray-800);
+    border:     1.5px solid var(--gray-200);
+    &:hover:not(:disabled) { background: var(--gray-100); }
+  }
+
+  &--whatsapp {
+    background: var(--whatsapp);
+    color:      white;
+    box-shadow: 0 2px 8px rgba(37,211,102,.25);
+  }
+
+  &--sm { padding: 7px 12px; font-size: 12px; }
+}
+
+/* ── Paginación ── */
+.asp-pagination {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             14px;
+  font-family:     var(--font);
+}
+
+.asp-page-info { font-size: 14px; color: var(--gray-600); }
+
+/* ── Info ── */
+.asp-info {
+  background:    var(--blue-light);
+  border-radius: var(--radius-md);
+  padding:       14px 18px;
+  display:       flex;
+  flex-direction:column;
+  gap:           6px;
+
+  p {
+    font-size:   13px;
+    color:       #1D4ED8;
+    margin:      0;
+    line-height: 1.6;
+    font-family: var(--font);
+  }
+}
+
+/* ── Overlay / Panel ── */
+.asp-overlay {
+  position:        fixed;
+  inset:           0;
+  background:      rgba(15,23,42,.50);
+  z-index:         100;
+  display:         flex;
+  justify-content: flex-end;
+  animation:       fadeIn .2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.asp-detail {
+  width:           min(440px, 100vw);
+  height:          100%;
+  background:      var(--white);
+  overflow-y:      auto;
+  display:         flex;
+  flex-direction:  column;
+  animation:       slideIn .25s ease;
+  font-family:     var(--font);
+
+  &__head {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    padding:         16px 20px;
+    border-bottom:   1px solid var(--gray-200);
+    position:        sticky;
+    top:             0;
+    background:      var(--white);
+    z-index:         1;
+
+    h2 { font-size: 16px; font-weight: 800; color: var(--black); margin: 0; }
+  }
+
+  &__close {
+    width:           28px; height: 28px;
+    border-radius:   50%;
+    background:      var(--gray-100);
+    border:          none;
+    font-size:       13px;
+    cursor:          pointer;
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    color:           var(--gray-600);
+    &:hover { background: var(--gray-200); }
+  }
+
+  &__photo {
+    height:          180px;
+    background:      var(--orange-light);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    font-size:       80px;
+    overflow:        hidden;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    h3 {
+      font-size:      12px;
+      font-weight:    700;
+      color:          var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin:         0;
+    }
+  }
+
+  &__grid {
+    background:    var(--gray-50);
+    border-radius: var(--radius-md);
+    border:        1px solid var(--gray-200);
+    overflow:      hidden;
+  }
+
+  &__row {
+    display:         flex;
+    justify-content: space-between;
+    align-items:     center;
+    gap:             12px;
+    padding:         9px 14px;
+    border-bottom:   1px solid var(--gray-100);
+    font-size:       13px;
+
+    &:last-child { border-bottom: none; }
+    span   { color: var(--gray-600); flex-shrink: 0; }
+    strong { color: var(--black); font-weight: 700; text-align: right; }
+  }
+
+  &__actions {
+    display:   flex;
+    flex-wrap: wrap;
+    gap:       8px;
+
+    .asp-btn { flex: 1; min-width: 140px; }
+  }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}

@@ -1,1 +1,243 @@
-<p>register works!</p>
+<!-- src/app/features/auth/pages/register/register.html -->
+
+<div class="reg-page">
+
+  <!-- Header -->
+  <div class="reg-header">
+    <a class="reg-header__logo" routerLink="/">🐾 Huellita</a>
+    <p class="reg-header__sub">Crea tu cuenta y empieza a proteger a tu mascota</p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" *ngIf="currentStep() !== 3">
+    <div class="stepper__track">
+      <div class="stepper__fill" [style.width.%]="progress()"></div>
+    </div>
+    <div class="stepper__steps">
+      <div class="stepper__step"
+        [class.stepper__step--active]="currentStep() === 1"
+        [class.stepper__step--done]="currentStep() > 1">
+        <div class="stepper__circle">
+          <span *ngIf="currentStep() <= 1">1</span>
+          <span *ngIf="currentStep() > 1">✓</span>
+        </div>
+        <span class="stepper__label">Tus datos</span>
+      </div>
+      <div class="stepper__step" [class.stepper__step--active]="currentStep() === 2">
+        <div class="stepper__circle">2</div>
+        <span class="stepper__label">Confirmar</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ STEP 1 — FORMULARIO ══ -->
+  <div class="reg-card" *ngIf="currentStep() === 1">
+
+    <div class="reg-card__head">
+      <span class="reg-card__icon">👤</span>
+      <h2>Crea tu cuenta</h2>
+      <p>Completa tus datos para comenzar</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="goToStep2()" novalidate>
+
+      <!-- Nombre + Apellido -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="isInvalid('first_name')">
+          <label class="field__label">Nombre *</label>
+          <input class="field__input" type="text" formControlName="first_name"
+                 placeholder="Juan" autocomplete="given-name"/>
+          <span class="field__error" *ngIf="isInvalid('first_name')">
+            Ingresa tu nombre
+          </span>
+        </div>
+        <div class="field" [class.field--error]="isInvalid('last_name')">
+          <label class="field__label">Apellido *</label>
+          <input class="field__input" type="text" formControlName="last_name"
+                 placeholder="García" autocomplete="family-name"/>
+          <span class="field__error" *ngIf="isInvalid('last_name')">
+            Ingresa tu apellido
+          </span>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field" [class.field--error]="isInvalid('email')">
+        <label class="field__label">Correo electrónico *</label>
+        <input class="field__input" type="email" formControlName="email"
+               placeholder="correo@ejemplo.com" autocomplete="email"/>
+        <span class="field__error" *ngIf="isInvalid('email')">
+          Ingresa un correo válido
+        </span>
+      </div>
+
+      <!-- Teléfono + Ciudad -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="isInvalid('phone')">
+          <label class="field__label">Teléfono *</label>
+          <div class="field__prefix-wrap">
+            <span class="field__prefix">🇨🇴 +57</span>
+            <input class="field__input field__input--prefixed" type="tel"
+                   formControlName="phone" placeholder="3001234567"
+                   autocomplete="tel" maxlength="10"/>
+          </div>
+          <span class="field__error" *ngIf="isInvalid('phone')">
+            10 dígitos sin espacios
+          </span>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('city')">
+          <label class="field__label">Ciudad *</label>
+          <select class="field__input field__select" formControlName="city">
+            <option value="" disabled>Selecciona...</option>
+            <option *ngFor="let c of cityList" [value]="c">{{ c }}</option>
+          </select>
+          <span class="field__error" *ngIf="isInvalid('city')">
+            Selecciona tu ciudad
+          </span>
+        </div>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="field" [class.field--error]="isInvalid('password')">
+        <label class="field__label">Contraseña *</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showPass() ? 'text' : 'password'"
+                 formControlName="password"
+                 placeholder="Mínimo 8 caracteres"
+                 autocomplete="new-password"/>
+          <button type="button" class="field__eye" (click)="togglePass()">
+            {{ showPass() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="isInvalid('password')">
+          Mínimo 8 caracteres
+        </span>
+      </div>
+
+      <!-- Confirmar contraseña -->
+      <div class="field" [class.field--error]="isInvalid('confirmPassword') || !!passwordMismatch">
+        <label class="field__label">Confirmar contraseña *</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showConfirm() ? 'text' : 'password'"
+                 formControlName="confirmPassword"
+                 placeholder="Repite tu contraseña"
+                 autocomplete="new-password"/>
+          <button type="button" class="field__eye" (click)="toggleConfirm()">
+            {{ showConfirm() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="passwordMismatch">
+          Las contraseñas no coinciden
+        </span>
+      </div>
+
+      <!-- Términos -->
+      <div class="field field--checkbox" [class.field--error]="isInvalid('terms')">
+        <label class="field__check-label">
+          <input type="checkbox" formControlName="terms" class="field__checkbox"/>
+          <span>
+            Acepto los <a routerLink="/terminos" class="field__link" target="_blank">Términos de uso</a>
+            y la <a routerLink="/politica-privacidad" class="field__link" target="_blank">Política de privacidad</a>
+          </span>
+        </label>
+        <span class="field__error" *ngIf="isInvalid('terms')">
+          Debes aceptar los términos
+        </span>
+      </div>
+
+      <button type="submit" class="btn-reg btn-reg--primary">
+        Continuar →
+      </button>
+
+      <p class="reg-card__login">
+        ¿Ya tienes cuenta?
+        <a routerLink="/login" class="field__link">Inicia sesión</a>
+      </p>
+
+    </form>
+  </div>
+
+
+  <!-- ══ STEP 2 — CONFIRMAR ══ -->
+  <div class="reg-card" *ngIf="currentStep() === 2">
+
+    <div class="reg-card__head">
+      <span class="reg-card__icon">✅</span>
+      <h2>Confirma tus datos</h2>
+      <p>Revisa que todo esté correcto antes de crear tu cuenta</p>
+    </div>
+
+    <!-- Resumen -->
+    <div class="reg-summary">
+      <div class="reg-summary__row">
+        <span class="reg-summary__label">Nombre</span>
+        <span class="reg-summary__val">{{ f('first_name')?.value }} {{ f('last_name')?.value }}</span>
+      </div>
+      <div class="reg-summary__row">
+        <span class="reg-summary__label">Correo</span>
+        <span class="reg-summary__val">{{ f('email')?.value }}</span>
+      </div>
+      <div class="reg-summary__row">
+        <span class="reg-summary__label">Teléfono</span>
+        <span class="reg-summary__val">+57 {{ f('phone')?.value }}</span>
+      </div>
+      <div class="reg-summary__row">
+        <span class="reg-summary__label">Ciudad</span>
+        <span class="reg-summary__val">{{ f('city')?.value }}</span>
+      </div>
+    </div>
+
+    <!-- Error del servidor -->
+    <div class="reg-server-error" *ngIf="serverError()">
+      ⚠️ {{ serverError() }}
+    </div>
+
+    <div class="reg-card__btns">
+      <button type="button" class="btn-reg btn-reg--ghost" (click)="backToStep1()">
+        ← Volver
+      </button>
+      <button type="button" class="btn-reg btn-reg--primary"
+        (click)="submit()" [disabled]="loading()">
+        <span *ngIf="!loading()">Crear cuenta 🐾</span>
+        <span *ngIf="loading()" class="btn-reg__spinner"></span>
+      </button>
+    </div>
+
+  </div>
+
+
+  <!-- ══ STEP 3 — ÉXITO ══ -->
+  <div class="reg-success" *ngIf="currentStep() === 3">
+
+    <div class="reg-success__animation">🐾</div>
+    <h2>¡Bienvenido a Huellita!</h2>
+    <p>
+      Tu cuenta fue creada exitosamente.
+      Ahora puedes registrar a tu mascota y generar su QR.
+    </p>
+
+    <div class="reg-success__next">
+      <p class="reg-success__next-title">Próximos pasos:</p>
+      <ul>
+        <li>🐶 Registra a tu mascota desde el panel</li>
+        <li>🏷️ Activa tu placa QR</li>
+        <li>✅ ¡Tu mascota ya tiene identidad digital!</li>
+      </ul>
+    </div>
+
+    <div class="reg-success__btns">
+      <button class="btn-reg btn-reg--primary" (click)="goToDashboard()">
+        Ir a mi panel 🐾
+      </button>
+      <a class="btn-reg btn-reg--ghost" routerLink="/">
+        Ver inicio
+      </a>
+    </div>
+
+  </div>
+
+</div>

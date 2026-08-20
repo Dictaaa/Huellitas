@@ -1,0 +1,236 @@
+/* src/app/features/dashboard/components/topbar/topbar.scss */
+
+$topbar-h: 64px;
+
+:host { display: block; }
+
+.topbar {
+  position:        fixed;
+  top:             0;
+  left:            0;
+  right:           0;
+  height:          $topbar-h;
+  z-index:         50;
+  background:      var(--h-white);
+  border-bottom:   1px solid var(--h-gray-200);
+  box-shadow:      0 1px 8px rgba(139, 90, 43, .06);
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  padding:         0 20px;
+  gap:             16px;
+
+  /* ── Izquierda ── */
+  &__left {
+    display:     flex;
+    align-items: center;
+    gap:         14px;
+  }
+
+  &__logo {
+    display:         flex;
+    align-items:     center;
+    gap:             6px;
+    font-size:       18px;
+    font-weight:     800;
+    color:           var(--h-orange);
+    text-decoration: none;
+
+    span { display: none; }
+
+    @media (min-width: 480px) { span { display: inline; } }
+  }
+
+  /* ── Burger ── */
+  &__burger {
+    background:    none;
+    border:        none;
+    cursor:        pointer;
+    padding:       6px;
+    border-radius: var(--h-radius-sm);
+    transition:    background var(--h-ease);
+
+    &:hover { background: var(--h-gray-100); }
+  }
+
+  &__burger-icon {
+    display:        flex;
+    flex-direction: column;
+    gap:            5px;
+    width:          20px;
+
+    span {
+      display:       block;
+      height:        2px;
+      background:    var(--h-gray-800);
+      border-radius: 2px;
+      transition:    transform .25s ease, opacity .25s ease;
+    }
+
+    &--open {
+      span:nth-child(1) { transform: translateY(7px) rotate(45deg);  }
+      span:nth-child(2) { opacity: 0;                                  }
+      span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    }
+  }
+
+  /* ── Derecha ── */
+  &__right {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+    position:    relative;
+  }
+
+  &__icon-btn {
+    background:    none;
+    border:        none;
+    font-size:     20px;
+    cursor:        pointer;
+    padding:       6px 8px;
+    border-radius: var(--h-radius-sm);
+    transition:    background var(--h-ease);
+    text-decoration: none;
+
+    &:hover { background: var(--h-gray-100); }
+  }
+
+  /* ── Usuario ── */
+  &__user {
+    display:       flex;
+    align-items:   center;
+    gap:           10px;
+    cursor:        pointer;
+    padding:       6px 10px;
+    border-radius: var(--h-radius-md);
+    border:        1px solid transparent;
+    transition:    background var(--h-ease), border-color var(--h-ease);
+    user-select:   none;
+
+    &:hover,
+    &--open {
+      background:   var(--h-gray-100);
+      border-color: var(--h-gray-200);
+    }
+  }
+
+  &__avatar {
+    width:           36px;
+    height:          36px;
+    border-radius:   50%;
+    background:      var(--h-orange);
+    color:           white;
+    font-size:       13px;
+    font-weight:     700;
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    flex-shrink:     0;
+
+    &--lg {
+      width:     44px;
+      height:    44px;
+      font-size: 16px;
+    }
+  }
+
+  &__user-info {
+    display:        flex;
+    flex-direction: column;
+    line-height:    1.2;
+
+    @media (max-width: 480px) { display: none; }
+  }
+
+  &__user-name {
+    font-size:   13px;
+    font-weight: 700;
+    color:       var(--h-black);
+  }
+
+  &__user-role {
+    font-size: 11px;
+    color:     var(--h-gray-600);
+  }
+
+  &__chevron {
+    font-size: 10px;
+    color:     var(--h-gray-600);
+
+    @media (max-width: 480px) { display: none; }
+  }
+
+  /* ── Dropdown ── */
+  &__dropdown {
+    position:      absolute;
+    top:           calc(100% + 8px);
+    right:         0;
+    width:         260px;
+    background:    var(--h-white);
+    border:        1px solid var(--h-gray-200);
+    border-radius: var(--h-radius-lg);
+    box-shadow:    var(--h-shadow-md);
+    z-index:       60;
+    animation:     dropIn .2s ease;
+    overflow:      hidden;
+  }
+
+  &__dropdown-header {
+    display:     flex;
+    align-items: center;
+    gap:         12px;
+    padding:     16px;
+  }
+
+  &__dropdown-name {
+    font-size:   14px;
+    font-weight: 700;
+    color:       var(--h-black);
+    margin:      0;
+  }
+
+  &__dropdown-email {
+    font-size: 12px;
+    color:     var(--h-gray-600);
+    margin:    0;
+  }
+
+  &__dropdown-divider {
+    height:     1px;
+    background: var(--h-gray-200);
+    margin:     4px 0;
+  }
+
+  &__dropdown-item {
+    display:    block;
+    width:      100%;
+    padding:    11px 16px;
+    background: none;
+    border:     none;
+    text-align: left;
+    font-size:  14px;
+    font-weight:500;
+    color:      var(--h-gray-800);
+    cursor:     pointer;
+    font-family:var(--h-font);
+    transition: background var(--h-ease);
+
+    &:hover { background: var(--h-gray-100); }
+
+    &--danger {
+      color: #D9534F;
+      &:hover { background: #FDECEA; }
+    }
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset:    0;
+    z-index:  55;
+  }
+}
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}

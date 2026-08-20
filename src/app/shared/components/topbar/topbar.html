@@ -1,0 +1,63 @@
+<!-- src/app/features/dashboard/components/topbar/topbar.html -->
+
+<header class="topbar">
+
+  <!-- Izquierda: toggle + logo -->
+  <div class="topbar__left">
+    <button class="topbar__burger" (click)="toggleSidebar.emit()" aria-label="Menú">
+      <span class="topbar__burger-icon" [class.topbar__burger-icon--open]="sidebarOpen">
+        <span></span><span></span><span></span>
+      </span>
+    </button>
+
+    <a class="topbar__logo" routerLink="/dashboard">
+      🐾 <span>Huellita</span>
+    </a>
+  </div>
+
+  <!-- Derecha: acciones + usuario -->
+  <div class="topbar__right">
+
+    <!-- Ir al inicio -->
+    <a class="topbar__icon-btn" routerLink="/" title="Ir al inicio">
+      🏠
+    </a>
+
+    <!-- Avatar + dropdown -->
+    <div class="topbar__user" (click)="toggleDropdown()" [class.topbar__user--open]="dropdownOpen()">
+      <div class="topbar__avatar">{{ userInitials }}</div>
+      <div class="topbar__user-info">
+        <span class="topbar__user-name">{{ userName }}</span>
+        <span class="topbar__user-role">Dueño</span>
+      </div>
+      <span class="topbar__chevron">{{ dropdownOpen() ? '▲' : '▼' }}</span>
+    </div>
+
+    <!-- Dropdown -->
+    <div class="topbar__dropdown" *ngIf="dropdownOpen()">
+      <div class="topbar__dropdown-header">
+        <div class="topbar__avatar topbar__avatar--lg">{{ userInitials }}</div>
+        <div>
+          <p class="topbar__dropdown-name">{{ userName }}</p>
+          <p class="topbar__dropdown-email">{{ userEmail }}</p>
+        </div>
+      </div>
+      <div class="topbar__dropdown-divider"></div>
+      <button class="topbar__dropdown-item" (click)="goToProfile()">
+        👤 Mi perfil
+      </button>
+      <button class="topbar__dropdown-item" (click)="goToProfile()">
+        ⚙️ Configuración
+      </button>
+      <div class="topbar__dropdown-divider"></div>
+      <button class="topbar__dropdown-item topbar__dropdown-item--danger" (click)="logout()">
+        🚪 Cerrar sesión
+      </button>
+    </div>
+
+    <!-- Overlay para cerrar dropdown -->
+    <div class="topbar__backdrop" *ngIf="dropdownOpen()" (click)="closeDropdown()"></div>
+
+  </div>
+
+</header>

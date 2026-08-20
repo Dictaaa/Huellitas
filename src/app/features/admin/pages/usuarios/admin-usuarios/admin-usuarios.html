@@ -1,0 +1,353 @@
+<!-- src/app/features/admin/pages/usuarios/admin-usuarios.html -->
+
+<div class="au">
+
+  <!-- Header -->
+  <div class="au__header">
+    <div>
+      <h1 class="au__title">Usuarios 👥</h1>
+      <p class="au__sub">Gestiona los usuarios de la plataforma</p>
+    </div>
+    <button class="au-btn au-btn--primary" (click)="openCreate()">
+      + Nuevo usuario
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="au-filters">
+
+    <input class="au-filter__input" type="text"
+      placeholder="Buscar por nombre o email..."
+      [(ngModel)]="filterSearch"
+      (input)="applyFilters()"/>
+
+    <select class="au-filter__select"
+      [(ngModel)]="filterStatus"
+      (change)="filterStatus.set(+$any($event.target).value || ''); applyFilters()">
+      <option value="">Todos los estados</option>
+      <option *ngFor="let s of statusOptions" [value]="s.id">{{ s.label }}</option>
+    </select>
+
+    <select class="au-filter__select"
+      [(ngModel)]="filterRole"
+      (change)="filterRole.set($any($event.target).value); applyFilters()">
+      <option value="">Todos los roles</option>
+      <option *ngFor="let r of roleOptions" [value]="r.value">{{ r.label }}</option>
+    </select>
+
+    <button class="au-btn au-btn--ghost au-btn--sm"
+      *ngIf="filterStatus() !== '' || filterRole() || filterSearch()"
+      (click)="clearFilters()">
+      × Limpiar
+    </button>
+
+  </div>
+
+  <!-- Conteo -->
+  <p class="au-count" *ngIf="!loading()">
+    {{ total() }} usuario{{ total() !== 1 ? 's' : '' }} encontrado{{ total() !== 1 ? 's' : '' }}
+  </p>
+
+  <!-- Loading -->
+  <div class="au-loading" *ngIf="loading()">
+    <div class="au-spinner"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <!-- Tabla -->
+  <div class="au-table-wrap" *ngIf="!loading()">
+    <table class="au-table">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Ciudad</th>
+          <th>Último acceso</th>
+          <th>Registro</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users()">
+
+          <!-- Avatar + nombre -->
+          <td>
+            <div class="au-user-cell">
+              <div class="au-avatar">{{ getInitials(u) }}</div>
+              <div>
+                <p class="au-user-name">{{ u.first_name }} {{ u.last_name }}</p>
+                <small class="au-muted">{{ u.email }}</small>
+                <small class="au-muted" *ngIf="u.phone">· {{ u.phone }}</small>
+              </div>
+            </div>
+          </td>
+
+          <!-- Rol -->
+          <td>
+            <span class="au-role" [class.au-role--admin]="u.role?.name !== 'owner'">
+              {{ getRoleLabel(u.role?.name) }}
+            </span>
+          </td>
+
+          <!-- Estado -->
+          <td>
+            <span class="au-status" [ngClass]="getStatusClass(u.status_id)">
+              {{ getStatusLabel(u.status_id) }}
+            </span>
+          </td>
+
+          <!-- Ciudad -->
+          <td class="au-muted">{{ u.city || '—' }}</td>
+
+          <!-- Último acceso -->
+          <td class="au-muted">
+            {{ u.last_login_at ? (u.last_login_at | date:"d MMM yyyy") : 'Nunca' }}
+          </td>
+
+          <!-- Registro -->
+          <td class="au-muted">{{ u.created_at | date:"d MMM yyyy" }}</td>
+
+          <!-- Acciones -->
+          <td>
+            <div class="au-actions">
+              <button class="au-icon-btn" (click)="selectedUser.set(u)" title="Ver detalle">🔍</button>
+              <button class="au-icon-btn" (click)="openEdit(u)" title="Editar">✏️</button>
+
+              <!-- Menú cambiar estado -->
+              <div class="au-status-menu">
+                <button class="au-icon-btn" title="Cambiar estado">⚙️</button>
+                <div class="au-status-menu__dropdown">
+                  <button *ngFor="let s of statusOptions"
+                    [class.au-status-menu__item--active]="u.status_id === s.id"
+                    class="au-status-menu__item"
+                    (click)="changeStatus(u, s.id)">
+                    {{ s.label }}
+                  </button>
+                  <div class="au-status-menu__divider"></div>
+                  <button class="au-status-menu__item au-status-menu__item--danger"
+                    (click)="deleteUser(u)">
+                    🗑️ Eliminar
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="users().length === 0">
+          <td colspan="7" class="au-empty-row">
+            No hay usuarios que coincidan con los filtros
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="au-pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button class="au-btn au-btn--ghost au-btn--sm"
+      (click)="prevPage()" [disabled]="currentPage() === 1">← Anterior</button>
+    <span class="au-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+    <button class="au-btn au-btn--ghost au-btn--sm"
+      (click)="nextPage()" [disabled]="currentPage() === totalPages()">Siguiente →</button>
+  </div>
+
+</div>
+
+
+<!-- ════════ PANEL DETALLE ════════ -->
+<div class="au-overlay" *ngIf="selectedUser() && !modalOpen()" (click)="selectedUser.set(null)">
+  <aside class="au-detail" (click)="$event.stopPropagation()">
+
+    <div class="au-detail__head">
+      <div class="au-detail__avatar">{{ getInitials(selectedUser()!) }}</div>
+      <div>
+        <h2>{{ selectedUser()!.first_name }} {{ selectedUser()!.last_name }}</h2>
+        <p>{{ selectedUser()!.email }}</p>
+      </div>
+      <button class="au-detail__close" (click)="selectedUser.set(null)">✕</button>
+    </div>
+
+    <div class="au-detail__body">
+
+      <!-- Info general -->
+      <div class="au-detail__section">
+        <h3>👤 Información</h3>
+        <div class="au-detail__grid">
+          <div class="au-detail__row">
+            <span>Nombre</span>
+            <strong>{{ selectedUser()!.first_name }} {{ selectedUser()!.last_name }}</strong>
+          </div>
+          <div class="au-detail__row">
+            <span>Email</span>
+            <strong>{{ selectedUser()!.email }}</strong>
+          </div>
+          <div class="au-detail__row" *ngIf="selectedUser()!.phone">
+            <span>Teléfono</span>
+            <strong>{{ selectedUser()!.phone }}</strong>
+          </div>
+          <div class="au-detail__row" *ngIf="selectedUser()!.city">
+            <span>Ciudad</span>
+            <strong>{{ selectedUser()!.city }}</strong>
+          </div>
+          <div class="au-detail__row">
+            <span>Rol</span>
+            <strong>{{ getRoleLabel(selectedUser()!.role?.name) }}</strong>
+          </div>
+          <div class="au-detail__row">
+            <span>Estado</span>
+            <span class="au-status" [ngClass]="getStatusClass(selectedUser()!.status_id)">
+              {{ getStatusLabel(selectedUser()!.status_id) }}
+            </span>
+          </div>
+          <div class="au-detail__row">
+            <span>Registrado</span>
+            <strong>{{ selectedUser()!.created_at | date:"d MMM yyyy" }}</strong>
+          </div>
+          <div class="au-detail__row">
+            <span>Último acceso</span>
+            <strong>
+              {{ selectedUser()!.last_login_at
+                 ? (selectedUser()!.last_login_at | date:"d MMM yyyy, h:mm a")
+                 : 'Nunca' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="au-detail__section">
+        <h3>⚡ Acciones rápidas</h3>
+        <div class="au-detail__actions">
+          <button class="au-btn au-btn--primary au-btn--sm"
+            (click)="openEdit(selectedUser()!)">
+            ✏️ Editar usuario
+          </button>
+          <button class="au-btn au-btn--ghost au-btn--sm"
+            *ngIf="selectedUser()!.status_id === 1"
+            (click)="changeStatus(selectedUser()!, 2)">
+            ⏸️ Inactivar
+          </button>
+          <button class="au-btn au-btn--ghost au-btn--sm"
+            *ngIf="selectedUser()!.status_id === 2"
+            (click)="changeStatus(selectedUser()!, 1)">
+            ▶️ Activar
+          </button>
+          <button class="au-btn au-btn--ghost au-btn--sm"
+            *ngIf="selectedUser()!.status_id !== 3"
+            (click)="changeStatus(selectedUser()!, 3)">
+            🚫 Suspender
+          </button>
+          <button class="au-btn au-btn--danger au-btn--sm"
+            (click)="deleteUser(selectedUser()!)">
+            🗑️ Eliminar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+
+<!-- ════════ MODAL CREAR / EDITAR ════════ -->
+<div class="au-overlay" *ngIf="modalOpen()" (click)="closeModal()">
+  <div class="au-modal" (click)="$event.stopPropagation()">
+
+    <div class="au-modal__head">
+      <h2>{{ modalMode() === 'create' ? 'Nuevo usuario' : 'Editar usuario' }}</h2>
+      <button class="au-modal__close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="au-modal__body">
+
+      <div class="au-server-error" *ngIf="serverErr()">
+        ⚠️ {{ serverErr() }}
+      </div>
+
+      <form [formGroup]="form" novalidate>
+
+        <!-- Nombre + Apellido -->
+        <div class="field-row">
+          <div class="field" [class.field--error]="isInvalid('first_name')">
+            <label class="field__label">Nombre *</label>
+            <input class="field__input" type="text" formControlName="first_name" placeholder="Juan"/>
+            <span class="field__error" *ngIf="isInvalid('first_name')">Requerido</span>
+          </div>
+          <div class="field" [class.field--error]="isInvalid('last_name')">
+            <label class="field__label">Apellido *</label>
+            <input class="field__input" type="text" formControlName="last_name" placeholder="García"/>
+            <span class="field__error" *ngIf="isInvalid('last_name')">Requerido</span>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="field" [class.field--error]="isInvalid('email')">
+          <label class="field__label">Email *</label>
+          <input class="field__input" type="email" formControlName="email"
+            placeholder="juan@email.com"
+            [attr.readonly]="modalMode() === 'edit' ? true : null"/>
+          <span class="field__error" *ngIf="isInvalid('email')">Email inválido</span>
+        </div>
+
+        <!-- Teléfono + Ciudad -->
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label">Teléfono <span class="field__optional">(opcional)</span></label>
+            <input class="field__input" type="text" formControlName="phone" placeholder="3001234567"/>
+          </div>
+          <div class="field">
+            <label class="field__label">Ciudad <span class="field__optional">(opcional)</span></label>
+            <input class="field__input" type="text" formControlName="city" placeholder="Bogotá"/>
+          </div>
+        </div>
+
+        <!-- Rol + Estado -->
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label">Rol *</label>
+            <select class="field__input field__select" formControlName="role_name">
+              <option *ngFor="let r of roleOptions" [value]="r.value">{{ r.label }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label">Estado *</label>
+            <select class="field__input field__select" formControlName="status_id">
+              <option *ngFor="let s of statusOptions" [value]="s.id">{{ s.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Contraseña -->
+        <div class="field" [class.field--error]="isInvalid('password')">
+          <label class="field__label">
+            Contraseña
+            <span class="field__optional" *ngIf="modalMode() === 'edit'">
+              (dejar vacío para no cambiar)
+            </span>
+            <span *ngIf="modalMode() === 'create'">*</span>
+          </label>
+          <input class="field__input" type="password" formControlName="password"
+            placeholder="{{ modalMode() === 'create' ? 'Mínimo 8 caracteres' : 'Nueva contraseña (opcional)' }}"/>
+          <span class="field__error" *ngIf="isInvalid('password')">
+            Mínimo 8 caracteres
+          </span>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="au-modal__footer">
+      <button class="au-btn au-btn--ghost" (click)="closeModal()">Cancelar</button>
+      <button class="au-btn au-btn--primary" (click)="save()" [disabled]="saving()">
+        <span *ngIf="!saving()">
+          {{ modalMode() === 'create' ? 'Crear usuario' : 'Guardar cambios' }}
+        </span>
+        <span *ngIf="saving()" class="au-spinner au-spinner--sm"></span>
+      </button>
+    </div>
+
+  </div>
+</div>

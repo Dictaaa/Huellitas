@@ -1,0 +1,106 @@
+<!-- src/app/features/planes/pages/planes/planes.html -->
+
+<div class="pl-page">
+
+  <!-- Header -->
+  <div class="pl-header">
+    <a class="pl-logo" routerLink="/">🐾 Huellita</a>
+    <span class="pl-badge">🎉 Elige tu plan</span>
+    <h1>Protege a quien <span>siempre está contigo</span></h1>
+    <p>Activa el QR de tu mascota y empieza hoy mismo.</p>
+  </div>
+
+  <!-- Toggle mensual / anual -->
+  <div class="pl-toggle" *ngIf="!loading()">
+    <button class="pl-toggle__btn"
+      [class.pl-toggle__btn--active]="billingPeriod() === 'monthly'"
+      (click)="setPeriod('monthly')">
+      Mensual
+    </button>
+    <button class="pl-toggle__btn"
+      [class.pl-toggle__btn--active]="billingPeriod() === 'yearly'"
+      (click)="setPeriod('yearly')">
+      Anual
+      <span class="pl-toggle__save">2 meses gratis</span>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="pl-loading" *ngIf="loading()">
+    <div class="pl-spinner"></div>
+    <p>Cargando planes...</p>
+  </div>
+
+  <!-- Grid de planes -->
+  <div class="pl-grid" *ngIf="!loading()">
+    <div class="pl-card"
+      *ngFor="let plan of visiblePlans()"
+      [class.pl-card--popular]="isPopular(plan)">
+
+      <div class="pl-card__popular-badge" *ngIf="isPopular(plan)">
+        ⭐ Más popular
+      </div>
+
+      <div class="pl-card__body">
+        <h2 class="pl-card__name">
+          {{ plan.name.replace(' Mensual','').replace(' Anual','') }}
+        </h2>
+        <div class="pl-card__pets">
+          🐾 <strong>{{ plan.max_pets }}</strong>
+          {{ plan.max_pets === 1 ? 'mascota' : 'mascotas' }}
+        </div>
+        <div class="pl-card__price">
+          <span class="pl-card__amount">{{ formatPrice(plan.price) }}</span>
+          <span class="pl-card__period">
+            {{ billingPeriod() === 'monthly' ? '/ mes' : '/ año' }}
+          </span>
+        </div>
+        <div class="pl-card__saving" *ngIf="billingPeriod() === 'yearly'">
+          Ahorras
+          <strong>{{ getSavings(planGroups()[visiblePlans().indexOf(plan)]) }}</strong>
+          vs mensual
+        </div>
+        <div class="pl-card__equiv" *ngIf="billingPeriod() === 'yearly'">
+          Equivale a {{ formatPrice(plan.price / 12) }} / mes
+        </div>
+        <ul class="pl-card__features">
+          <li *ngFor="let f of getPlanFeatures(plan)"
+            [class.pl-card__feature--off]="!f.included">
+            <span>{{ f.included ? '✓' : '✕' }}</span>
+            {{ f.label }}
+          </li>
+        </ul>
+      </div>
+
+      <!-- CTA — llama a selectPlan(plan) que abre el Swal -->
+      <button class="pl-btn"
+        [class.pl-btn--primary]="isPopular(plan)"
+        [class.pl-btn--ghost]="!isPopular(plan)"
+        (click)="selectPlan(plan)"
+        [disabled]="selecting() === plan.id">
+        <span *ngIf="selecting() !== plan.id">Elegir plan</span>
+        <span *ngIf="selecting() === plan.id" class="pl-spinner pl-spinner--sm"></span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Skip -->
+  <div class="pl-skip">
+    <button class="pl-skip__btn" (click)="skipForNow()">
+      Continuar sin plan →
+    </button>
+    <p>Podrás elegir un plan desde tu panel en cualquier momento.</p>
+  </div>
+
+  <!-- Trust -->
+  <div class="pl-trust">
+    <span>🔒 Pago seguro</span>
+    <span>🇨🇴 Precios en COP</span>
+    <span>↩️ Cancela cuando quieras</span>
+    <span>🐾 Sin permanencia</span>
+  </div>
+
+</div>
+
+<!-- El modal de pago fue reemplazado por SweetAlert2 en planes.ts → selectPlan() -->

@@ -1,0 +1,259 @@
+<!-- src/app/features/dashboard/pages/profile/dashboard-profile.html -->
+
+<div class="prof">
+
+  <!-- ── Header ── -->
+  <div class="prof__header">
+    <div class="prof__avatar-big">{{ initials }}</div>
+    <div>
+      <h1 class="prof__name">{{ user?.first_name }} {{ user?.last_name }}</h1>
+      <p class="prof__email">{{ user?.email }}</p>
+      <span class="prof__role">🐾 Dueño de mascotas</span>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="prof__tabs">
+    <button class="prof__tab" [class.prof__tab--active]="activeTab() === 'info'"
+      (click)="setTab('info')">
+      👤 Mis datos
+    </button>
+    <button class="prof__tab" [class.prof__tab--active]="activeTab() === 'password'"
+      (click)="setTab('password')">
+      🔐 Contraseña
+    </button>
+    <button class="prof__tab prof__tab--danger" [class.prof__tab--active]="activeTab() === 'danger'"
+      (click)="setTab('danger')">
+      ⚠️ Zona peligrosa
+    </button>
+  </div>
+
+  <!-- ════════════════════════════
+       TAB: MIS DATOS
+  ════════════════════════════ -->
+  <div class="prof__card" *ngIf="activeTab() === 'info'">
+
+    <div class="prof__card-head">
+      <h2>Información personal</h2>
+      <p>Actualiza tu nombre, teléfono y ciudad</p>
+    </div>
+
+    <!-- Feedback -->
+    <div class="prof__success" *ngIf="infoSuccess()">{{ infoSuccess() }}</div>
+    <div class="prof__error"   *ngIf="infoError()">⚠️ {{ infoError() }}</div>
+
+    <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate>
+
+      <!-- Nombre + Apellido -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="isInfoInvalid('first_name')">
+          <label class="field__label">Nombre *</label>
+          <input class="field__input" type="text" formControlName="first_name"
+                 placeholder="Juan" autocomplete="given-name"/>
+          <span class="field__error" *ngIf="isInfoInvalid('first_name')">
+            Mínimo 2 caracteres
+          </span>
+        </div>
+        <div class="field" [class.field--error]="isInfoInvalid('last_name')">
+          <label class="field__label">Apellido *</label>
+          <input class="field__input" type="text" formControlName="last_name"
+                 placeholder="García" autocomplete="family-name"/>
+          <span class="field__error" *ngIf="isInfoInvalid('last_name')">
+            Mínimo 2 caracteres
+          </span>
+        </div>
+      </div>
+
+      <!-- Email (readonly) -->
+      <div class="field">
+        <label class="field__label">
+          Correo electrónico
+          <span class="field__badge">No editable</span>
+        </label>
+        <input class="field__input field__input--readonly"
+               type="email" [value]="user?.email ?? ''" readonly/>
+      </div>
+
+      <!-- Teléfono + Ciudad -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="isInfoInvalid('phone')">
+          <label class="field__label">Teléfono</label>
+          <div class="field__prefix-wrap">
+            <span class="field__prefix">🇨🇴 +57</span>
+            <input class="field__input field__input--prefixed" type="tel"
+                   formControlName="phone" placeholder="3001234567" maxlength="10"/>
+          </div>
+          <span class="field__error" *ngIf="isInfoInvalid('phone')">
+            10 dígitos sin espacios
+          </span>
+        </div>
+
+        <div class="field">
+          <label class="field__label">Ciudad</label>
+          <select class="field__input field__select" formControlName="city">
+            <option value="">Selecciona...</option>
+            <option *ngFor="let c of cityList" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="prof__card-footer">
+        <button type="submit" class="prof-btn prof-btn--primary" [disabled]="savingInfo()">
+          <span *ngIf="!savingInfo()">Guardar cambios</span>
+          <span *ngIf="savingInfo()" class="prof-spinner"></span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+
+  <!-- ════════════════════════════
+       TAB: CONTRASEÑA
+  ════════════════════════════ -->
+  <div class="prof__card" *ngIf="activeTab() === 'password'">
+
+    <div class="prof__card-head">
+      <h2>Cambiar contraseña</h2>
+      <p>Usa una contraseña segura de al menos 8 caracteres</p>
+    </div>
+
+    <!-- Feedback -->
+    <div class="prof__success" *ngIf="passSuccess()">{{ passSuccess() }}</div>
+    <div class="prof__error"   *ngIf="passError()">⚠️ {{ passError() }}</div>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+
+      <!-- Contraseña actual -->
+      <div class="field" [class.field--error]="isPassInvalid('current_password')">
+        <label class="field__label">Contraseña actual *</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showCurrent() ? 'text' : 'password'"
+                 formControlName="current_password"
+                 placeholder="Tu contraseña actual"
+                 autocomplete="current-password"/>
+          <button type="button" class="field__eye"
+            (click)="showCurrent.update(v => !v)">
+            {{ showCurrent() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="isPassInvalid('current_password')">
+          Requerida
+        </span>
+      </div>
+
+      <!-- Nueva contraseña -->
+      <div class="field" [class.field--error]="isPassInvalid('new_password')">
+        <label class="field__label">Nueva contraseña *</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showNew() ? 'text' : 'password'"
+                 formControlName="new_password"
+                 placeholder="Mínimo 8 caracteres"
+                 autocomplete="new-password"/>
+          <button type="button" class="field__eye"
+            (click)="showNew.update(v => !v)">
+            {{ showNew() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="isPassInvalid('new_password')">
+          Mínimo 8 caracteres
+        </span>
+      </div>
+
+      <!-- Confirmar nueva -->
+      <div class="field" [class.field--error]="isPassInvalid('confirm_password') || !!passwordMismatch">
+        <label class="field__label">Confirmar nueva contraseña *</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showConfirm() ? 'text' : 'password'"
+                 formControlName="confirm_password"
+                 placeholder="Repite la nueva contraseña"
+                 autocomplete="new-password"/>
+          <button type="button" class="field__eye"
+            (click)="showConfirm.update(v => !v)">
+            {{ showConfirm() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="passwordMismatch">
+          Las contraseñas no coinciden
+        </span>
+      </div>
+
+      <div class="prof__card-footer">
+        <button type="submit" class="prof-btn prof-btn--primary" [disabled]="savingPass()">
+          <span *ngIf="!savingPass()">Cambiar contraseña</span>
+          <span *ngIf="savingPass()" class="prof-spinner"></span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+
+  <!-- ════════════════════════════
+       TAB: ZONA PELIGROSA
+  ════════════════════════════ -->
+  <div class="prof__card prof__card--danger" *ngIf="activeTab() === 'danger'">
+
+    <div class="prof__card-head">
+      <h2>⚠️ Zona peligrosa</h2>
+      <p>Estas acciones son irreversibles. Procede con cuidado.</p>
+    </div>
+
+    <div class="prof__danger-box">
+      <div>
+        <h3>Eliminar mi cuenta</h3>
+        <p>
+          Se desactivarán tu cuenta y todas tus mascotas.
+          Las placas QR quedarán sin perfil asignado.
+          Esta acción <strong>no se puede deshacer</strong>.
+        </p>
+      </div>
+      <button class="prof-btn prof-btn--danger"
+        (click)="deleteConfirmOpen.set(true)">
+        Eliminar cuenta
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════
+     MODAL: CONFIRMAR BORRAR CUENTA
+════════════════════════════ -->
+<div class="prof-overlay" *ngIf="deleteConfirmOpen()"
+  (click)="deleteConfirmOpen.set(false)">
+  <div class="prof-confirm" (click)="$event.stopPropagation()">
+
+    <span class="prof-confirm__icon">🗑️</span>
+    <h3>¿Eliminar tu cuenta?</h3>
+    <p>
+      Esta acción es permanente. Escribe <strong>eliminar</strong>
+      para confirmar.
+    </p>
+
+    <input class="field__input prof-confirm__input"
+           type="text"
+           placeholder="eliminar"
+           [value]="deleteInput()"
+           (input)="deleteInput.set($any($event.target).value)"/>
+
+    <div class="prof-confirm__btns">
+      <button class="prof-btn prof-btn--ghost"
+        (click)="deleteConfirmOpen.set(false)">
+        Cancelar
+      </button>
+      <button class="prof-btn prof-btn--danger"
+        [disabled]="!canDelete || deletingAccount()"
+        (click)="deleteAccount()">
+        <span *ngIf="!deletingAccount()">Sí, eliminar</span>
+        <span *ngIf="deletingAccount()" class="prof-spinner prof-spinner--sm"></span>
+      </button>
+    </div>
+
+  </div>
+</div>

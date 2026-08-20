@@ -12,15 +12,4 @@ import { CommonModule } from '@angular/common';
   styleUrl:    './layout.scss',
 })
 export class Layout {
-  menuOpen = false;
-
-  navLinks = [
-    { label: 'Inicio',            path: '/'                  },
-    { label: 'Adopciones',        path: '/adopciones'        },
-    { label: 'Mascotas perdidas', path: '/mascotas-perdidas' },
-    { label: 'Mi panel',          path: '/dashboard'         },
-  ];
-
-  toggleMenu(): void { this.menuOpen = !this.menuOpen; }
-  closeMenu():  void { this.menuOpen = false; }
 }

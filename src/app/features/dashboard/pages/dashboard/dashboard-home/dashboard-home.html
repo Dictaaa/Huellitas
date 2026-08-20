@@ -1,0 +1,113 @@
+<!-- src/app/features/dashboard/pages/dashboard/dashboard-home.html -->
+
+<div class="dh">
+
+  <!-- Header -->
+  <div class="dh__header">
+    <div>
+      <h1 class="dh__title">{{ greeting }}, {{ userName }} 👋</h1>
+      <p class="dh__sub">Aquí tienes el resumen de tus mascotas</p>
+    </div>
+    <a class="dh-btn dh-btn--primary" routerLink="/dashboard/mascotas">
+      + Agregar mascota
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="dh-stats">
+    <div class="dh-stat">
+      <span class="dh-stat__icon">🐾</span>
+      <div>
+        <p class="dh-stat__num">{{ pets().length }}</p>
+        <p class="dh-stat__label">Mascotas registradas</p>
+      </div>
+    </div>
+    <div class="dh-stat">
+      <span class="dh-stat__icon">✅</span>
+      <div>
+        <p class="dh-stat__num">{{ pets().filter(p => p.tag).length }}</p>
+        <p class="dh-stat__label">QR activos</p>
+      </div>
+    </div>
+    <div class="dh-stat dh-stat--alert"
+      *ngIf="pets().filter(p => p.status_id === 2).length > 0">
+      <span class="dh-stat__icon">🚨</span>
+      <div>
+        <p class="dh-stat__num">{{ pets().filter(p => p.status_id === 2).length }}</p>
+        <p class="dh-stat__label">Mascota perdida</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="dh-loading" *ngIf="loading()">
+    <div class="dh-spinner"></div>
+    <p>Cargando tus mascotas...</p>
+  </div>
+
+  <!-- Mascotas -->
+  <div class="dh-section" *ngIf="!loading()">
+    <h2 class="dh-section__title">Mis mascotas</h2>
+
+    <!-- Vacío -->
+    <div class="dh-empty" *ngIf="pets().length === 0">
+      <span class="dh-empty__icon">🐾</span>
+      <h3>Aún no tienes mascotas registradas</h3>
+      <p>Registra a tu primer compañero y genera su QR único.</p>
+      <a class="dh-btn dh-btn--primary" routerLink="/dashboard/mascotas">
+        Registrar mascota
+      </a>
+    </div>
+
+    <!-- Lista -->
+    <div class="dh-pets" *ngIf="pets().length > 0">
+      <div class="dh-pet" *ngFor="let pet of pets()"
+        [class.dh-pet--lost]="pet.status_id === 2">
+
+        <div class="dh-pet__avatar">{{ getPetEmoji(pet) }}</div>
+
+        <div class="dh-pet__info">
+          <p class="dh-pet__name">{{ pet.name }}</p>
+          <p class="dh-pet__breed">
+            {{ pet.species?.name }}
+            <span *ngIf="pet.breed"> · {{ pet.breed.name }}</span>
+          </p>
+          <span class="dh-pet__status dh-pet__status--lost"
+            *ngIf="pet.status_id === 2">🚨 Perdida</span>
+          <span class="dh-pet__status dh-pet__status--ok"
+            *ngIf="pet.status_id === 1">✅ Activa</span>
+        </div>
+
+        <div class="dh-pet__qr" *ngIf="pet.tag">
+          <span>QR</span>
+          <code>{{ pet.tag.public_code }}</code>
+        </div>
+        <div class="dh-pet__qr dh-pet__qr--none" *ngIf="!pet.tag">
+          Sin placa
+        </div>
+
+        <a class="dh-pet__btn" [routerLink]="['/dashboard/mascotas']">
+          Ver →
+        </a>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos -->
+  <div class="dh-section">
+    <h2 class="dh-section__title">Accesos rápidos</h2>
+    <div class="dh-quick">
+      <a class="dh-quick__item" routerLink="/dashboard/adopciones">
+        <span>❤️</span><p>Adopciones</p>
+      </a>
+      <a class="dh-quick__item" routerLink="/dashboard/mascotas-perdidas">
+        <span>🔍</span><p>Mascotas perdidas</p>
+      </a>
+      <a class="dh-quick__item" routerLink="/dashboard/perfil">
+        <span>👤</span><p>Mi perfil</p>
+      </a>
+    </div>
+  </div>
+
+</div>

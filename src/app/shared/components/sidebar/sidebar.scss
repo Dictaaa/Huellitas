@@ -1,0 +1,130 @@
+/* src/app/features/dashboard/components/sidebar/sidebar.scss */
+
+$sidebar-w:   240px;
+$topbar-h:    64px;
+
+:host { display: block; }
+
+.sidebar {
+  position:       fixed;
+  top:            $topbar-h;
+  left:           0;
+  bottom:         0;
+  width:          $sidebar-w;
+  background:     var(--h-white);
+  border-right:   1px solid var(--h-gray-200);
+  display:        flex;
+  flex-direction: column;
+  z-index:        45;
+  transform:      translateX(-100%);
+  transition:     transform .3s cubic-bezier(.4, 0, .2, 1);
+  overflow-y:     auto;
+  overflow-x:     hidden;
+
+  &--open {
+    transform: translateX(0);
+  }
+
+  /* ── Nav ── */
+  &__nav {
+    flex: 1;
+    padding: 16px 0;
+
+    ul {
+      list-style: none;
+      padding:    0 10px;
+      margin:     0;
+      display:    flex;
+      flex-direction: column;
+      gap:        2px;
+    }
+  }
+
+  /* ── Link ── */
+  &__link {
+    display:       flex;
+    align-items:   center;
+    gap:           12px;
+    padding:       11px 14px;
+    border-radius: var(--h-radius-md);
+    text-decoration: none;
+    color:         var(--h-gray-800);
+    font-size:     14px;
+    font-weight:   500;
+    transition:    background var(--h-ease), color var(--h-ease);
+    white-space:   nowrap;
+    position:      relative;
+
+    &:hover {
+      background: var(--h-orange-light);
+      color:      var(--h-brown-dark);
+    }
+
+    &--active {
+      background: var(--h-orange-light);
+      color:      var(--h-brown-dark);
+      font-weight: 700;
+
+      &::before {
+        content:       '';
+        position:      absolute;
+        left:          0;
+        top:           6px;
+        bottom:        6px;
+        width:         3px;
+        background:    var(--h-orange);
+        border-radius: 0 3px 3px 0;
+      }
+    }
+
+    &--muted {
+      color: var(--h-gray-600);
+      font-size: 13px;
+    }
+  }
+
+  &__icon {
+    font-size:   18px;
+    flex-shrink: 0;
+    width:       22px;
+    text-align:  center;
+  }
+
+  &__label {
+    flex: 1;
+  }
+
+  &__badge {
+    background:    var(--h-orange);
+    color:         white;
+    font-size:     10px;
+    font-weight:   700;
+    padding:       2px 7px;
+    border-radius: var(--h-radius-pill);
+    min-width:     18px;
+    text-align:    center;
+  }
+
+  /* ── Footer ── */
+  &__footer {
+    padding:       10px;
+    border-top:    1px solid var(--h-gray-200);
+    margin-top:    auto;
+  }
+}
+
+/* ── Desktop: sidebar siempre visible ── */
+@media (min-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+
+    &--open {
+      transform: translateX(0);
+    }
+  }
+
+  /* El main se desplaza cuando el sidebar está abierto */
+  :host-context(.dash-shell--collapsed) .sidebar {
+    transform: translateX(-100%);
+  }
+}

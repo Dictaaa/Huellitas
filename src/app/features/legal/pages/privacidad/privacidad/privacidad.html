@@ -1,0 +1,237 @@
+<!-- src/app/features/legal/pages/privacidad/privacidad.html -->
+
+<div class="legal-page">
+
+  <!-- Header -->
+  <div class="legal-header">
+    <a class="legal-logo" routerLink="/">🐾 Huellita</a>
+    <div class="legal-header__content">
+      <h1>Política de Privacidad y Tratamiento de Datos</h1>
+      <p class="legal-meta">
+        Última actualización: {{ lastUpdate }} ·
+        <a routerLink="/terminos">Ver Términos y Condiciones →</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="legal-body">
+
+    <!-- Intro -->
+    <div class="legal-intro">
+      <p>
+        En <strong>Huellita</strong> respetamos su privacidad y el derecho al habeas data
+        consagrado en la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.
+        Esta Política describe cómo recopilamos, usamos, almacenamos y protegemos
+        sus datos personales y los de sus mascotas.
+      </p>
+    </div>
+
+    <!-- 1 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">1.</span> Responsable del Tratamiento</h2>
+      <ul>
+        <li><strong>Nombre:</strong> Huellita</li>
+        <li><strong>Sitio web:</strong> huellita.co</li>
+        <li><strong>Correo:</strong> soporte&#64;huellita.co</li>
+        <li><strong>País:</strong> Colombia</li>
+      </ul>
+    </div>
+
+    <!-- 2 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">2.</span> Datos que Recopilamos</h2>
+
+      <h3>2.1 Datos del usuario</h3>
+      <ul>
+        <li>Nombre completo</li>
+        <li>Dirección de correo electrónico</li>
+        <li>Número de teléfono</li>
+        <li>Ciudad de residencia</li>
+        <li>Dirección de envío (para la placa física)</li>
+        <li>Datos de pago procesados por WOMPI (Huellita no almacena datos de tarjetas)</li>
+      </ul>
+
+      <h3>2.2 Datos de las mascotas</h3>
+      <ul>
+        <li>Nombre, especie, raza, sexo, fecha de nacimiento</li>
+        <li>Fotografía</li>
+        <li>Peso e historial de peso</li>
+        <li>Historial médico, vacunas y alertas médicas</li>
+        <li>Número de microchip (si el usuario lo registra)</li>
+        <li>Documentos médicos subidos por el usuario</li>
+      </ul>
+
+      <h3>2.3 Datos de uso de la plataforma</h3>
+      <ul>
+        <li>Registros de inicio de sesión (fecha, hora)</li>
+        <li>Escaneos del código QR (fecha, hora, ubicación aproximada si está disponible)</li>
+        <li>Acciones dentro de la plataforma (creación/edición de perfiles)</li>
+      </ul>
+    </div>
+
+    <!-- 3 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">3.</span> Finalidades del Tratamiento</h2>
+      <p>Sus datos se usan para:</p>
+      <ul>
+        <li>Crear y gestionar su cuenta y la de sus mascotas.</li>
+        <li>Generar y vincular el código QR de cada mascota.</li>
+        <li>Procesar pagos de suscripción y placa física.</li>
+        <li>Enviar la placa física a su dirección de entrega.</li>
+        <li>Mostrar el perfil público de la mascota al escanear el QR.</li>
+        <li>Enviar notificaciones de recordatorios, alertas de pérdida y confirmaciones.</li>
+        <li>Mejorar la plataforma mediante análisis de uso.</li>
+        <li>Cumplir con obligaciones legales y fiscales en Colombia.</li>
+      </ul>
+    </div>
+
+    <!-- 4 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">4.</span> Perfil Público del QR</h2>
+      <div class="legal-highlight legal-highlight--info">
+        <strong>Importante:</strong> Al escanear el código QR del collar de su mascota,
+        cualquier persona puede ver el perfil público de la mascota. Usted controla
+        qué información se muestra en ese perfil a través de la configuración de privacidad
+        disponible en su panel de control.
+      </div>
+      <p>Por defecto, el perfil público muestra:</p>
+      <ul>
+        <li>Nombre de la mascota y fotografía</li>
+        <li>Especie y raza</li>
+        <li>Alertas médicas marcadas como públicas (ej: alergias críticas)</li>
+        <li>Nombre del dueño (configurable)</li>
+        <li>Ciudad (configurable)</li>
+        <li>Teléfono de contacto (configurable)</li>
+      </ul>
+      <p>El usuario puede desactivar la visibilidad de cualquiera de estos campos desde la configuración de privacidad de cada mascota.</p>
+    </div>
+
+    <!-- 5 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">5.</span> Almacenamiento y Seguridad</h2>
+      <ul>
+        <li>Los datos se almacenan en servidores seguros con cifrado en tránsito (SSL/TLS) y en reposo.</li>
+        <li>Las imágenes y documentos se almacenan en <strong>Supabase Storage</strong>, plataforma con estándares de seguridad SOC 2.</li>
+        <li>Las contraseñas se almacenan con hash bcrypt. Nunca en texto plano.</li>
+        <li>Los tokens de sesión tienen vigencia limitada (7 días para acceso, 30 días para refresco).</li>
+        <li>Huellita implementa controles de acceso por roles para proteger la información administrativa.</li>
+      </ul>
+    </div>
+
+    <!-- 6 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">6.</span> Compartición de Datos con Terceros</h2>
+      <p>Huellita puede compartir datos con:</p>
+      <ul>
+        <li><strong>WOMPI:</strong> pasarela de pago para procesar transacciones. Solo recibe los datos necesarios para el cobro.</li>
+        <li><strong>Supabase:</strong> proveedor de base de datos y almacenamiento en la nube.</li>
+        <li><strong>Empresas de mensajería:</strong> nombre y dirección de entrega para el envío de la placa física.</li>
+        <li><strong>Autoridades colombianas:</strong> cuando sea requerido por ley o proceso judicial.</li>
+      </ul>
+      <p>Huellita <strong>no vende ni comparte</strong> sus datos con terceros para fines comerciales o publicitarios.</p>
+    </div>
+
+    <!-- 7 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">7.</span> Derechos del Titular</h2>
+      <p>Conforme a la Ley 1581 de 2012, usted tiene derecho a:</p>
+      <ul>
+        <li><strong>Conocer</strong> los datos personales que tenemos sobre usted.</li>
+        <li><strong>Actualizar y corregir</strong> sus datos inexactos o incompletos.</li>
+        <li><strong>Suprimir</strong> sus datos cuando no sean necesarios para la finalidad del servicio.</li>
+        <li><strong>Revocar</strong> la autorización de tratamiento de datos.</li>
+        <li><strong>Presentar quejas</strong> ante la Superintendencia de Industria y Comercio (SIC) de Colombia.</li>
+      </ul>
+      <p>
+        Para ejercer estos derechos, envíe un correo a <strong>soporte&#64;huellita.co</strong>
+        con el asunto "Derechos HABEAS DATA" y su solicitud. Responderemos en un plazo máximo
+        de <strong>10 días hábiles</strong>.
+      </p>
+    </div>
+
+    <!-- 8 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">8.</span> Retención de Datos</h2>
+      <ul>
+        <li>Los datos se conservan mientras la cuenta esté activa.</li>
+        <li>Al cancelar la suscripción, los datos se mantienen por 90 días para permitir la reactivación.</li>
+        <li>Tras 90 días de inactividad confirmada, los datos personales se eliminan permanentemente, excepto los que deban conservarse por obligación legal (registros contables, etc.).</li>
+        <li>Los registros de pagos se conservan por el tiempo exigido por la normativa tributaria colombiana (mínimo 5 años).</li>
+      </ul>
+    </div>
+
+    <!-- 9 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">9.</span> Cookies y Tecnologías de Seguimiento</h2>
+      <ul>
+        <li>Huellita utiliza tokens JWT almacenados en <em>localStorage</em> del navegador para gestionar la sesión del usuario.</li>
+        <li>No se utilizan cookies de rastreo publicitario de terceros.</li>
+        <li>Podemos usar herramientas de analítica web anónima para mejorar la experiencia del usuario.</li>
+      </ul>
+    </div>
+
+    <!-- 10 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">10.</span> Menores de Edad</h2>
+      <p>
+        Huellita no está dirigida a menores de 18 años. Si un menor desea usar la plataforma,
+        debe hacerlo bajo la supervisión y con la autorización expresa de su representante legal,
+        quien será responsable del tratamiento de datos.
+      </p>
+    </div>
+
+    <!-- 11 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">11.</span> Transferencia Internacional de Datos</h2>
+      <p>
+        Algunos de nuestros proveedores (Supabase) pueden procesar datos fuera de Colombia.
+        En estos casos, Huellita garantiza que dichos proveedores cumplen con estándares de
+        seguridad equivalentes o superiores a los exigidos por la ley colombiana, mediante
+        acuerdos de procesamiento de datos y certificaciones de seguridad.
+      </p>
+    </div>
+
+    <!-- 12 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">12.</span> Modificaciones a esta Política</h2>
+      <p>
+        Huellita puede actualizar esta Política en cualquier momento. Los cambios se notificarán
+        por correo electrónico con al menos <strong>15 días de anticipación</strong>.
+        La versión vigente siempre estará disponible en <em>huellita.co/politica-privacidad</em>.
+      </p>
+    </div>
+
+    <!-- 13 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">13.</span> Contacto y Quejas</h2>
+      <p>Para ejercer sus derechos o presentar quejas sobre el tratamiento de datos:</p>
+      <ul>
+        <li>📧 <strong>soporte&#64;huellita.co</strong></li>
+        <li>🌐 <strong>huellita.co</strong></li>
+        <li>🏛️ Superintendencia de Industria y Comercio: <strong>www.sic.gov.co</strong></li>
+      </ul>
+    </div>
+
+    <!-- Firma -->
+    <div class="legal-footer-note">
+      <p>
+        Al crear una cuenta en Huellita, confirmas haber leído, entendido y aceptado
+        esta Política de Privacidad y autorizado el tratamiento de tus datos personales
+        conforme a la Ley 1581 de 2012.
+      </p>
+      <a routerLink="/terminos" class="legal-link">
+        Ver Términos y Condiciones →
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="legal-footer">
+    <a routerLink="/">← Volver al inicio</a>
+    <span>© {{ currentYear }} Huellita · Colombia</span>
+    <button class="legal-print-btn" (click)="print()">🖨️ Imprimir</button>
+  </div>
+
+</div>

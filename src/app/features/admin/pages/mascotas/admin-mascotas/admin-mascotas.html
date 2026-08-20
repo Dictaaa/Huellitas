@@ -1,0 +1,395 @@
+
+<!-- src/app/features/admin/pages/mascotas/admin-mascotas.html -->
+
+<div class="am">
+
+  <!-- Header -->
+  <div class="am__header">
+    <div>
+      <h1 class="am__title">Mascotas 🐾</h1>
+      <p class="am__sub">Gestiona mascotas registradas y publicaciones de adopción</p>
+    </div>
+    <button class="am-btn am-btn--primary"
+      *ngIf="activeTab() === 'adopciones'"
+      (click)="openAdoptionModal()">
+      + Publicar adopción
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="am-tabs">
+    <button class="am-tab" [class.am-tab--active]="activeTab() === 'mascotas'"
+      (click)="activeTab.set('mascotas')">
+      🐾 Mascotas registradas
+      <span class="am-tab__count">{{ totalPets() }}</span>
+    </button>
+    <button class="am-tab" [class.am-tab--active]="activeTab() === 'adopciones'"
+      (click)="activeTab.set('adopciones')">
+      ❤️ Adopciones
+      <span class="am-tab__count">{{ totalAdoptions() }}</span>
+    </button>
+  </div>
+
+
+  <!-- ══ TAB: MASCOTAS ══ -->
+  <ng-container *ngIf="activeTab() === 'mascotas'">
+
+    <!-- Filtros -->
+    <div class="am-filters">
+      <input class="am-filter__input" type="text"
+        placeholder="Buscar por nombre o dueño..."
+        [(ngModel)]="filterSearch"
+        (input)="filterSearch.set($any($event.target).value); applyPetFilters()"/>
+
+      <select class="am-filter__select"
+        [(ngModel)]="filterSpecies"
+        (change)="filterSpecies.set($any($event.target).value); applyPetFilters()">
+        <option value="">Todas las especies</option>
+        <option *ngFor="let s of species()" [value]="s.id">{{ s.name }}</option>
+      </select>
+
+      <select class="am-filter__select"
+        [(ngModel)]="filterStatus"
+        (change)="filterStatus.set(+$any($event.target).value || ''); applyPetFilters()">
+        <option value="">Todos los estados</option>
+        <option value="1">Activa</option>
+        <option value="2">Perdida</option>
+        <option value="3">Fallecida</option>
+      </select>
+
+      <button class="am-btn am-btn--ghost am-btn--sm"
+        *ngIf="filterSearch() || filterSpecies() || filterStatus() !== ''"
+        (click)="clearPetFilters()">× Limpiar</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="am-loading" *ngIf="loadingPets()">
+      <div class="am-spinner"></div>
+      <p>Cargando mascotas...</p>
+    </div>
+
+    <!-- Tabla -->
+    <div class="am-table-wrap" *ngIf="!loadingPets()">
+      <table class="am-table">
+        <thead>
+          <tr>
+            <th>Mascota</th>
+            <th>Especie / Raza</th>
+            <th>Estado</th>
+            <th>QR</th>
+            <th>Dueño</th>
+            <th>Registrada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pet of pets()" [class.am-row--inactive]="!pet.active">
+            <td>
+              <div class="am-pet-cell">
+                <div class="am-pet-avatar">
+                  <img *ngIf="pet.photo_url" [src]="pet.photo_url" [alt]="pet.name"/>
+                  <span *ngIf="!pet.photo_url">{{ getPetEmoji(pet) }}</span>
+                </div>
+                <div>
+                  <p class="am-pet-name">{{ pet.name }}</p>
+                  <small class="am-muted">
+                    {{ pet.sex === 'male' ? '♂' : pet.sex === 'female' ? '♀' : '' }}
+                  </small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <p style="margin:0;font-size:13px">{{ pet.species?.name }}</p>
+              <small class="am-muted" *ngIf="pet.breed">{{ pet.breed.name }}</small>
+            </td>
+            <td>
+              <span class="am-status"
+                [ngClass]="statusPetMap[pet.status_id]?.class ?? ''">
+                {{ statusPetMap[pet.status_id]?.label ?? '—' }}
+              </span>
+            </td>
+            <td>
+              <code class="am-code" *ngIf="pet.tag">{{ pet.tag.public_code }}</code>
+              <span class="am-muted" *ngIf="!pet.tag">Sin placa</span>
+            </td>
+            <td>
+              <span *ngIf="pet.owner">
+                {{ pet.owner.first_name }} {{ pet.owner.last_name }}
+                <br/>
+                <small class="am-muted">{{ pet.owner.email }}</small>
+              </span>
+              <span *ngIf="!pet.owner" class="am-muted">—</span>
+            </td>
+            <td class="am-muted">{{ pet.created_at | date:"d MMM yyyy" }}</td>
+            <td>
+              <div class="am-row-actions">
+                <button class="am-icon-btn" (click)="selectedPet.set(pet)" title="Ver detalle">🔍</button>
+                <button class="am-icon-btn"
+                  (click)="togglePetActive(pet)"
+                  [title]="pet.active ? 'Desactivar' : 'Activar'">
+                  {{ pet.active ? '⏸️' : '▶️' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="pets().length === 0">
+            <td colspan="7" class="am-empty-row">No hay mascotas que coincidan</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="am-pagination" *ngIf="pagesPets() > 1 && !loadingPets()">
+      <button class="am-btn am-btn--ghost am-btn--sm"
+        (click)="prevPetPage()" [disabled]="pagePets() === 1">← Anterior</button>
+      <span class="am-page-info">{{ pagePets() }} / {{ pagesPets() }}</span>
+      <button class="am-btn am-btn--ghost am-btn--sm"
+        (click)="nextPetPage()" [disabled]="pagePets() === pagesPets()">Siguiente →</button>
+    </div>
+
+  </ng-container>
+
+
+  <!-- ══ TAB: ADOPCIONES ══ -->
+  <ng-container *ngIf="activeTab() === 'adopciones'">
+
+    <!-- Loading -->
+    <div class="am-loading" *ngIf="loadingAdoptions()">
+      <div class="am-spinner"></div>
+      <p>Cargando adopciones...</p>
+    </div>
+
+    <!-- Vacío -->
+    <div class="am-empty" *ngIf="!loadingAdoptions() && adoptions().length === 0">
+      <span>❤️</span>
+      <h3>No hay mascotas en adopción</h3>
+      <p>Publica una mascota para que aparezca en la sección pública de adopciones.</p>
+      <button class="am-btn am-btn--primary" (click)="openAdoptionModal()">
+        + Publicar primera adopción
+      </button>
+    </div>
+
+    <!-- Grid adopciones -->
+    <div class="am-adoption-grid" *ngIf="!loadingAdoptions() && adoptions().length > 0">
+      <div class="am-adoption-card" *ngFor="let a of adoptions()">
+
+        <!-- Foto -->
+        <div class="am-adoption-card__photo">
+          <img *ngIf="a.photo_urls?.[0]" [src]="a.photo_urls![0]" [alt]="a.pet_name"/>
+          <span *ngIf="!a.photo_urls?.[0]">{{ getPetEmoji(a) }}</span>
+          <span class="am-adoption-status" [ngClass]="adoptionStatusMap[a.status_id]?.class">
+            {{ adoptionStatusMap[a.status_id]?.label }}
+          </span>
+        </div>
+
+        <!-- Info -->
+        <div class="am-adoption-card__body">
+          <h3>{{ a.pet_name }}</h3>
+          <p class="am-muted">
+            {{ a.species?.name }}
+            <span *ngIf="a.pet_age_months"> · {{ getAgeLabel(a.pet_age_months) }}</span>
+            <span *ngIf="a.pet_sex === 'male'"> · ♂</span>
+            <span *ngIf="a.pet_sex === 'female'"> · ♀</span>
+          </p>
+          <p class="am-muted" *ngIf="a.city">📍 {{ a.city }}</p>
+          <div class="am-adoption-badges">
+            <span class="am-badge-sm am-badge-sm--teal" *ngIf="a.vaccinated">💉 Vacunado</span>
+            <span class="am-badge-sm am-badge-sm--brown" *ngIf="a.sterilized">✂️ Esterilizado</span>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="am-adoption-card__actions">
+          <select class="am-select-sm"
+            [value]="a.status_id"
+            (change)="changeAdoptionStatus(a, +$any($event.target).value)">
+            <option value="1">Publicada</option>
+            <option value="2">En proceso</option>
+            <option value="3">Adoptada</option>
+            <option value="4">Cancelada</option>
+          </select>
+          <button class="am-icon-btn am-icon-btn--danger"
+            (click)="deleteAdoption(a)" title="Eliminar">🗑️</button>
+        </div>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>
+
+
+<!-- ════════ PANEL DETALLE MASCOTA ════════ -->
+<div class="am-overlay" *ngIf="selectedPet()" (click)="selectedPet.set(null)">
+  <aside class="am-detail" (click)="$event.stopPropagation()">
+    <div class="am-detail__head">
+      <h2>{{ selectedPet()!.name }}</h2>
+      <button class="am-detail__close" (click)="selectedPet.set(null)">✕</button>
+    </div>
+    <div class="am-detail__body">
+
+      <div class="am-detail__photo">
+        <img *ngIf="selectedPet()!.photo_url" [src]="selectedPet()!.photo_url" [alt]="selectedPet()!.name"/>
+        <span *ngIf="!selectedPet()!.photo_url">{{ getPetEmoji(selectedPet()!) }}</span>
+      </div>
+
+      <div class="am-detail__section">
+        <h3>🐾 Información</h3>
+        <div class="am-detail__grid">
+          <div class="am-detail__row">
+            <span>Nombre</span><strong>{{ selectedPet()!.name }}</strong>
+          </div>
+          <div class="am-detail__row">
+            <span>Especie</span><strong>{{ selectedPet()!.species?.name }}</strong>
+          </div>
+          <div class="am-detail__row" *ngIf="selectedPet()!.breed">
+            <span>Raza</span><strong>{{ selectedPet()!.breed!.name }}</strong>
+          </div>
+          <div class="am-detail__row">
+            <span>Sexo</span>
+            <strong>{{ selectedPet()!.sex === 'male' ? '♂ Macho' : selectedPet()!.sex === 'female' ? '♀ Hembra' : '—' }}</strong>
+          </div>
+          <div class="am-detail__row">
+            <span>Estado</span>
+            <span class="am-status" [ngClass]="statusPetMap[selectedPet()!.status_id]?.class">
+              {{ statusPetMap[selectedPet()!.status_id]?.label }}
+            </span>
+          </div>
+          <div class="am-detail__row">
+            <span>Placa QR</span>
+            <code class="am-code" *ngIf="selectedPet()!.tag">{{ selectedPet()!.tag!.public_code }}</code>
+            <span class="am-muted" *ngIf="!selectedPet()!.tag">Sin placa</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="am-detail__section" *ngIf="selectedPet()!.owner">
+        <h3>👤 Dueño</h3>
+        <div class="am-detail__grid">
+          <div class="am-detail__row">
+            <span>Nombre</span>
+            <strong>{{ selectedPet()!.owner!.first_name }} {{ selectedPet()!.owner!.last_name }}</strong>
+          </div>
+          <div class="am-detail__row">
+            <span>Email</span><strong>{{ selectedPet()!.owner!.email }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+
+<!-- ════════ MODAL: PUBLICAR ADOPCIÓN ════════ -->
+<div class="am-overlay" *ngIf="adoptionModal()" (click)="adoptionModal.set(false)">
+  <div class="am-modal" (click)="$event.stopPropagation()">
+
+    <div class="am-modal__head">
+      <h2>Publicar mascota en adopción ❤️</h2>
+      <button class="am-modal__close" (click)="adoptionModal.set(false)">✕</button>
+    </div>
+
+    <div class="am-modal__body">
+
+      <div class="am-server-error" *ngIf="adoptionError()">
+        ⚠️ {{ adoptionError() }}
+      </div>
+
+      <!-- Foto -->
+      <div class="am-photo-upload">
+        <label class="am-photo-upload__label">
+          <input type="file" accept="image/jpeg,image/png,image/webp"
+            (change)="onAdoptionPhotoChange($event)" hidden/>
+          <div class="am-photo-upload__preview" *ngIf="adoptionPreview()">
+            <img [src]="adoptionPreview()" alt="preview"/>
+          </div>
+          <div class="am-photo-upload__empty" *ngIf="!adoptionPreview()">
+            <span>📸</span>
+            <p>Foto de la mascota</p>
+            <small>JPG, PNG o WebP</small>
+          </div>
+        </label>
+      </div>
+
+      <form [formGroup]="adoptionForm" novalidate>
+
+        <!-- Nombre + Especie -->
+        <div class="field-row">
+          <div class="field" [class.field--error]="isInvalid('pet_name')">
+            <label class="field__label">Nombre de la mascota *</label>
+            <input class="field__input" type="text" formControlName="pet_name"
+              placeholder="Ej: Firulais, Luna..."/>
+            <span class="field__error" *ngIf="isInvalid('pet_name')">Requerido</span>
+          </div>
+          <div class="field" [class.field--error]="isInvalid('species_id')">
+            <label class="field__label">Especie *</label>
+            <select class="field__input field__select" formControlName="species_id">
+              <option value="">Selecciona...</option>
+              <option *ngFor="let s of species()" [value]="s.id">{{ s.name }}</option>
+            </select>
+            <span class="field__error" *ngIf="isInvalid('species_id')">Requerido</span>
+          </div>
+        </div>
+
+        <!-- Sexo + Edad -->
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label">Sexo</label>
+            <select class="field__input field__select" formControlName="pet_sex">
+              <option *ngFor="let s of sexOptions" [value]="s.value">{{ s.label }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label">Edad (meses) <span class="field__optional">(opcional)</span></label>
+            <input class="field__input" type="number" formControlName="pet_age_months"
+              placeholder="Ej: 6, 24..." min="0"/>
+          </div>
+        </div>
+
+        <!-- Ciudad -->
+        <div class="field">
+          <label class="field__label">Ciudad <span class="field__optional">(opcional)</span></label>
+          <input class="field__input" type="text" formControlName="city"
+            placeholder="Bogotá, Medellín..."/>
+        </div>
+
+        <!-- Descripción -->
+        <div class="field">
+          <label class="field__label">Descripción <span class="field__optional">(opcional)</span></label>
+          <textarea class="field__input field__textarea" formControlName="pet_description"
+            rows="3"
+            placeholder="Cuéntanos sobre la personalidad, historia y necesidades de esta mascota..."></textarea>
+        </div>
+
+        <!-- Salud -->
+        <div class="field">
+          <label class="field__label">Salud</label>
+          <div class="am-check-group">
+            <label class="field__check-label">
+              <input type="checkbox" formControlName="vaccinated"/>
+              <span>💉 Vacunado</span>
+            </label>
+            <label class="field__check-label">
+              <input type="checkbox" formControlName="sterilized"/>
+              <span>✂️ Esterilizado</span>
+            </label>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="am-modal__footer">
+      <button class="am-btn am-btn--ghost" (click)="adoptionModal.set(false)">Cancelar</button>
+      <button class="am-btn am-btn--primary" (click)="saveAdoption()"
+        [disabled]="savingAdoption()">
+        <span *ngIf="!savingAdoption()">❤️ Publicar adopción</span>
+        <span *ngIf="savingAdoption()" class="am-spinner am-spinner--sm"></span>
+      </button>
+    </div>
+
+  </div>
+</div>

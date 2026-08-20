@@ -1,231 +1,217 @@
-// adoption-list.ts
+// src/app/features/adoption/pages/adoption-list/adoption-list.ts
 import {
-  Component,
-  OnInit,
-  OnDestroy,
-  AfterViewInit,
-  signal,
-  computed,
+  Component, OnInit, inject, signal, computed
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { CommonModule }   from '@angular/common';
+import { RouterModule }   from '@angular/router';
+import { FormsModule }    from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { AuthService }    from '../../../../core/services/auth.service';
+import {
+  AdoptionService, AdoptionListing, AdoptionFilters
+} from '../../../../core/services/adoption.service';
+import { PetService }     from '../../../../core/services/pet.service';
 
-/* ── Modelo ── */
-export interface AdoptionPet {
-  id:          number;
-  name:        string;
-  species:     string;   // Perro | Gato | Conejo | Ave | Reptil | Otro
-  breed:       string;
-  age:         string;   // "2 años" | "6 meses"
-  ageMonths:   number;   // para filtrar numéricamente
-  sex:         'Macho' | 'Hembra';
-  city:        string;
-  size:        'Pequeño' | 'Mediano' | 'Grande';
-  emoji:       string;
-  description: string;
-  vaccinated:  boolean;
-  sterilized:  boolean;
-  urgent:      boolean;
-  color:       string;   // color del avatar
-  postedDays:  number;   // hace cuántos días se publicó
-}
-
-/* ── Opciones de filtros ── */
-export const SPECIES_OPTIONS = ['Todos', 'Perro', 'Gato', 'Conejo', 'Ave', 'Reptil', 'Otro'];
-export const AGE_OPTIONS     = ['Cualquier edad', 'Cachorro (0-6 m)', 'Joven (6m-2a)', 'Adulto (2-7a)', 'Senior (+7a)'];
-export const SEX_OPTIONS     = ['Cualquier sexo', 'Macho', 'Hembra'];
-export const CITY_OPTIONS    = ['Todas las ciudades', 'Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena', 'Bucaramanga', 'Manizales'];
-
-/* ── Datos de ejemplo ── */
-const MOCK_PETS: AdoptionPet[] = [
-  {
-    id: 1, name: 'Luna', species: 'Perro', breed: 'Mestizo', age: '2 años', ageMonths: 24,
-    sex: 'Hembra', city: 'Bogotá', size: 'Mediano', emoji: '🐕', color: '#FF9933',
-    description: 'Luna es cariñosa, juguetona y se lleva bien con niños. Fue rescatada de la calle y está lista para su hogar definitivo.',
-    vaccinated: true, sterilized: true, urgent: false, postedDays: 3,
-  },
-  {
-    id: 2, name: 'Milo', species: 'Gato', breed: 'Persa', age: '1 año', ageMonths: 12,
-    sex: 'Macho', city: 'Medellín', size: 'Pequeño', emoji: '🐈', color: '#8B5A2B',
-    description: 'Milo es tranquilo y muy cariñoso. Le encanta acurrucarse y ronronear. Ideal para apartamentos.',
-    vaccinated: true, sterilized: false, urgent: true, postedDays: 1,
-  },
-  {
-    id: 3, name: 'Kiwi', species: 'Ave', breed: 'Periquito', age: '8 meses', ageMonths: 8,
-    sex: 'Macho', city: 'Cali', size: 'Pequeño', emoji: '🦜', color: '#32B5BC',
-    description: 'Kiwi canta todo el día y aprende palabras rápido. Muy sociable, busca una familia con paciencia y amor.',
-    vaccinated: false, sterilized: false, urgent: false, postedDays: 7,
-  },
-  {
-    id: 4, name: 'Toby', species: 'Perro', breed: 'Labrador', age: '4 años', ageMonths: 48,
-    sex: 'Macho', city: 'Bogotá', size: 'Grande', emoji: '🐶', color: '#D97700',
-    description: 'Toby es leal, entrenado y adora correr. Necesita espacio y compañía. Su dueño anterior lo entregó por mudanza.',
-    vaccinated: true, sterilized: true, urgent: false, postedDays: 12,
-  },
-  {
-    id: 5, name: 'Nala', species: 'Conejo', breed: 'Holland Lop', age: '3 meses', ageMonths: 3,
-    sex: 'Hembra', city: 'Barranquilla', size: 'Pequeño', emoji: '🐇', color: '#FFC833',
-    description: 'Nala es curiosa y muy tierna. Come bien, está sana y necesita compañía. Lista para ir a casa.',
-    vaccinated: false, sterilized: false, urgent: false, postedDays: 5,
-  },
-  {
-    id: 6, name: 'Rex', species: 'Perro', breed: 'Pastor Alemán', age: '5 años', ageMonths: 60,
-    sex: 'Macho', city: 'Bucaramanga', size: 'Grande', emoji: '🐕‍🦺', color: '#5C3A1A',
-    description: 'Rex fue perro guardián. Es noble con su familia. Requiere dueño con experiencia y patio amplio.',
-    vaccinated: true, sterilized: true, urgent: true, postedDays: 0,
-  },
-  {
-    id: 7, name: 'Cleo', species: 'Gato', breed: 'Siamés', age: '6 meses', ageMonths: 6,
-    sex: 'Hembra', city: 'Cali', size: 'Pequeño', emoji: '🐱', color: '#FF9933',
-    description: 'Cleo es independiente pero muy elegante. Le gustan los espacios tranquilos y los rincones soleados.',
-    vaccinated: true, sterilized: false, urgent: false, postedDays: 9,
-  },
-  {
-    id: 8, name: 'Drago', species: 'Reptil', breed: 'Dragón Barbudo', age: '1 año', ageMonths: 14,
-    sex: 'Macho', city: 'Medellín', size: 'Pequeño', emoji: '🦎', color: '#3CB878',
-    description: 'Drago es dócil y fácil de manejar. Incluye terrario completo. Ideal para amantes de los reptiles.',
-    vaccinated: false, sterilized: false, urgent: false, postedDays: 15,
-  },
-  {
-    id: 9, name: 'Bonita', species: 'Perro', breed: 'Beagle', age: '3 años', ageMonths: 36,
-    sex: 'Hembra', city: 'Bogotá', size: 'Mediano', emoji: '🐕', color: '#FF9933',
-    description: 'Bonita fue rescatada de un criadero. Es juguetona con otros perros y ama los paseos largos.',
-    vaccinated: true, sterilized: true, urgent: false, postedDays: 20,
-  },
+const CITY_LIST = [
+  'Bogotá','Medellín','Cali','Barranquilla',
+  'Cartagena','Bucaramanga','Manizales',
 ];
 
 @Component({
   selector:    'app-adoption-list',
   standalone:  true,
-  imports:     [CommonModule, FormsModule, RouterModule],
+  imports:     [CommonModule, RouterModule, FormsModule, ReactiveFormsModule],
   templateUrl: './adoption-list.html',
-  styleUrls:   ['./adoption-list.scss'],
+  styleUrl:    './adoption-list.scss',
 })
-export class AdoptionList implements OnInit, AfterViewInit, OnDestroy {
+export class AdoptionList implements OnInit {
 
-  /* ── Opciones de filtros expuestas al template ── */
-  readonly speciesOptions = SPECIES_OPTIONS;
-  readonly ageOptions     = AGE_OPTIONS;
-  readonly sexOptions     = SEX_OPTIONS;
-  readonly cityOptions    = CITY_OPTIONS;
+  private adoptionService = inject(AdoptionService);
+  private petService      = inject(PetService);
+  auth                    = inject(AuthService);
+  private fb              = inject(FormBuilder);
 
-  /* ── Estado de filtros ── */
-  filterSpecies = signal('Todos');
-  filterAge     = signal('Cualquier edad');
-  filterSex     = signal('Cualquier sexo');
-  filterCity    = signal('Todas las ciudades');
-  searchQuery   = signal('');
-  sortBy        = signal<'reciente' | 'nombre' | 'edad'>('reciente');
+  /* ── Estado ── */
+  listings    = signal<AdoptionListing[]>([]);
+  species     = signal<any[]>([]);
+  loading     = signal(true);
+  total       = signal(0);
+  currentPage = signal(1);
+  totalPages  = signal(1);
 
-  /* ── Datos ── */
-  private allPets = MOCK_PETS;
+  /* ── Filtros ── */
+  filterSpecies    = signal<number | null>(null);
+  filterCity       = signal('');
+  filterSex        = signal('');
+  filterMaxAge     = signal<number | null>(null);   // en meses
+  filterVaccinated = signal<boolean | null>(null);
+  filterSterilized = signal<boolean | null>(null);
 
-  /* ── Lista filtrada + ordenada (computed) ── */
-  filteredPets = computed(() => {
-    const species = this.filterSpecies();
-    const age     = this.filterAge();
-    const sex     = this.filterSex();
-    const city    = this.filterCity();
-    const q       = this.searchQuery().toLowerCase().trim();
-    const sort    = this.sortBy();
+  readonly cityList = CITY_LIST;
 
-    let list = this.allPets.filter(p => {
-      if (species !== 'Todos' && p.species !== species) return false;
-      if (sex !== 'Cualquier sexo' && p.sex !== sex)   return false;
-      if (city !== 'Todas las ciudades' && p.city !== city) return false;
+  readonly sexOptions = [
+    { value: 'male',    label: '♂ Macho'  },
+    { value: 'female',  label: '♀ Hembra' },
+  ];
 
-      if (age !== 'Cualquier edad') {
-        const m = p.ageMonths;
-        if (age === 'Cachorro (0-6 m)'  && m > 6)    return false;
-        if (age === 'Joven (6m-2a)'     && (m <= 6 || m > 24))  return false;
-        if (age === 'Adulto (2-7a)'     && (m <= 24 || m > 84)) return false;
-        if (age === 'Senior (+7a)'      && m <= 84)  return false;
-      }
+  readonly ageOptions = [
+    { value: 3,   label: 'Menos de 3 meses'  },
+    { value: 6,   label: 'Menos de 6 meses'  },
+    { value: 12,  label: 'Menos de 1 año'    },
+    { value: 24,  label: 'Menos de 2 años'   },
+    { value: 60,  label: 'Menos de 5 años'   },
+    { value: 999, label: 'Mayor de 5 años'   },
+  ];
 
-      if (q) {
-        const hay = `${p.name} ${p.species} ${p.breed} ${p.city} ${p.description}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-
-      return true;
-    });
-
-    // Ordenamiento
-    if (sort === 'nombre')  list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === 'edad')    list = [...list].sort((a, b) => a.ageMonths - b.ageMonths);
-    if (sort === 'reciente') list = [...list].sort((a, b) => a.postedDays - b.postedDays);
-
-    return list;
+  /* ── Filtros activos (para mostrar chips) ── */
+  activeFilters = computed(() => {
+    const filters: { key: string; label: string }[] = [];
+    if (this.filterSpecies()) {
+      const sp = this.species().find(s => s.id === this.filterSpecies());
+      if (sp) filters.push({ key: 'species', label: sp.name });
+    }
+    if (this.filterCity())    filters.push({ key: 'city',       label: this.filterCity() });
+    if (this.filterSex())     filters.push({ key: 'sex',        label: this.filterSex() === 'male' ? '♂ Macho' : '♀ Hembra' });
+    if (this.filterMaxAge())  filters.push({ key: 'age',        label: this.ageOptions.find(a => a.value === this.filterMaxAge())?.label ?? '' });
+    if (this.filterVaccinated() !== null) filters.push({ key: 'vaccinated', label: '✓ Vacunado' });
+    if (this.filterSterilized() !== null) filters.push({ key: 'sterilized', label: '✓ Esterilizado' });
+    return filters;
   });
 
-  totalCount   = computed(() => this.allPets.length);
-  filteredCount = computed(() => this.filteredPets().length);
-  hasResults   = computed(() => this.filteredPets().length > 0);
-  activeFilters = computed(() =>
-    [
-      this.filterSpecies() !== 'Todos'              ? this.filterSpecies() : null,
-      this.filterAge()     !== 'Cualquier edad'     ? this.filterAge()     : null,
-      this.filterSex()     !== 'Cualquier sexo'     ? this.filterSex()     : null,
-      this.filterCity()    !== 'Todas las ciudades' ? this.filterCity()    : null,
-    ].filter(Boolean)
-  );
+  hasFilters = computed(() => this.activeFilters().length > 0);
 
-  /* ── Mascota seleccionada (panel de detalle) ── */
-  selectedPet = signal<AdoptionPet | null>(null);
+  /* ── Detalle ── */
+  selectedListing = signal<AdoptionListing | null>(null);
+  applyForm!:       FormGroup;
+  applying          = signal(false);
+  applySuccess      = signal(false);
+  applyError        = signal<string | null>(null);
 
-  /* ── Observer ── */
-  private observer!: IntersectionObserver;
-
-  ngOnInit(): void {}
-
-  ngAfterViewInit(): void {
-    this.initReveal();
+  ngOnInit(): void {
+    this.applyForm = this.fb.group({ message: [''] });
+    this.petService.getSpecies().subscribe({
+      next: res => this.species.set(res.data),
+    });
+    this.load();
   }
 
-  ngOnDestroy(): void {
-    this.observer?.disconnect();
+  private load(): void {
+    this.loading.set(true);
+
+    const filters: AdoptionFilters & any = {
+      page:  this.currentPage(),
+      limit: 12,
+    };
+    if (this.filterSpecies())            filters.species_id  = this.filterSpecies()!;
+    if (this.filterCity())               filters.city        = this.filterCity();
+    if (this.filterSex())                filters.sex         = this.filterSex();
+    if (this.filterMaxAge())             filters.max_age     = this.filterMaxAge()!;
+    if (this.filterVaccinated() !== null)filters.vaccinated  = this.filterVaccinated()!;
+    if (this.filterSterilized() !== null)filters.sterilized  = this.filterSterilized()!;
+
+    this.adoptionService.getListings(filters).subscribe({
+      next: res => {
+        this.listings.set(res.data);
+        this.total.set(res.total);
+        this.totalPages.set(res.pages);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
   }
 
-  /* ── Acciones ── */
-  onSearchChange(val: string): void { this.searchQuery.set(val); }
+  /* ── Métodos de filtro ── */
+  onSpeciesChange(val: string):  void { this.filterSpecies.set(val ? Number(val) : null); this.reset(); }
+  onCityChange(val: string):     void { this.filterCity.set(val);    this.reset(); }
+  onSexChange(val: string):      void { this.filterSex.set(val);     this.reset(); }
+  onAgeChange(val: string):      void { this.filterMaxAge.set(val ? Number(val) : null); this.reset(); }
 
-  onSpeciesChange(val: string): void { this.filterSpecies.set(val); }
-  onAgeChange(val: string):     void { this.filterAge.set(val);     }
-  onSexChange(val: string):     void { this.filterSex.set(val);     }
-  onCityChange(val: string):    void { this.filterCity.set(val);    }
-  onSortChange(val: string):    void { this.sortBy.set(val as any); }
+  toggleVaccinated(): void {
+    this.filterVaccinated.set(this.filterVaccinated() === null ? true : null);
+    this.reset();
+  }
+
+  toggleSterilized(): void {
+    this.filterSterilized.set(this.filterSterilized() === null ? true : null);
+    this.reset();
+  }
+
+  removeFilter(key: string): void {
+    if (key === 'species')    this.filterSpecies.set(null);
+    if (key === 'city')       this.filterCity.set('');
+    if (key === 'sex')        this.filterSex.set('');
+    if (key === 'age')        this.filterMaxAge.set(null);
+    if (key === 'vaccinated') this.filterVaccinated.set(null);
+    if (key === 'sterilized') this.filterSterilized.set(null);
+    this.reset();
+  }
 
   clearFilters(): void {
-    this.filterSpecies.set('Todos');
-    this.filterAge.set('Cualquier edad');
-    this.filterSex.set('Cualquier sexo');
-    this.filterCity.set('Todas las ciudades');
-    this.searchQuery.set('');
+    this.filterSpecies.set(null);
+    this.filterCity.set('');
+    this.filterSex.set('');
+    this.filterMaxAge.set(null);
+    this.filterVaccinated.set(null);
+    this.filterSterilized.set(null);
+    this.reset();
   }
 
-  openDetail(pet: AdoptionPet): void  { this.selectedPet.set(pet); }
-  closeDetail(): void                  { this.selectedPet.set(null); }
+  private reset(): void { this.currentPage.set(1); this.load(); }
 
-  postedLabel(days: number): string {
-    if (days === 0) return 'Hoy';
-    if (days === 1) return 'Ayer';
-    return `Hace ${days} días`;
+  /* ── Paginación ── */
+  prevPage(): void {
+    if (this.currentPage() <= 1) return;
+    this.currentPage.update(p => p - 1);
+    this.load();
   }
 
-  /* ── Scroll reveal ── */
-  private initReveal(): void {
-    this.observer = new IntersectionObserver(
-      entries => entries.forEach(e => {
-        if (e.isIntersecting) {
-          (e.target as HTMLElement).classList.add('visible');
-          this.observer.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.10 }
-    );
-    document.querySelectorAll('.reveal').forEach(el => this.observer.observe(el));
+  nextPage(): void {
+    if (this.currentPage() >= this.totalPages()) return;
+    this.currentPage.update(p => p + 1);
+    this.load();
   }
 
-  trackById(_: number, pet: AdoptionPet): number { return pet.id; }
+  /* ── Detalle ── */
+  openDetail(listing: AdoptionListing): void {
+    this.selectedListing.set(listing);
+    this.applySuccess.set(false);
+    this.applyError.set(null);
+    this.applyForm.reset();
+  }
+
+  closeDetail(): void { this.selectedListing.set(null); }
+
+  apply(): void {
+    if (!this.auth.isLoggedIn()) { window.location.href = '/login'; return; }
+    this.applying.set(true);
+    this.applyError.set(null);
+
+    this.adoptionService.apply(
+      this.selectedListing()!.id,
+      this.applyForm.value.message
+    ).subscribe({
+      next:  () => { this.applying.set(false); this.applySuccess.set(true); },
+      error: err => {
+        this.applying.set(false);
+        this.applyError.set(err?.error?.message || 'Error al enviar solicitud');
+      },
+    });
+  }
+
+  /* ── Helpers ── */
+  getPetEmoji(listing: AdoptionListing): string {
+    const s = listing.species?.name?.toLowerCase() ?? '';
+    if (s.includes('gato'))   return '🐈';
+    if (s.includes('conejo')) return '🐇';
+    if (s.includes('ave'))    return '🦜';
+    return '🐕';
+  }
+
+  getAgeLabel(months?: number): string {
+    if (!months) return '';
+    if (months < 1)  return 'Recién nacido';
+    if (months < 12) return `${months} meses`;
+    const y = Math.floor(months / 12);
+    return `${y} ${y === 1 ? 'año' : 'años'}`;
+  }
 }

@@ -1,0 +1,282 @@
+<!-- src/app/features/dashboard/pages/pets/dashboard-pets.html -->
+
+<div class="dp">
+
+  <!-- ── Header ── -->
+  <div class="dp__header">
+    <div>
+      <h1 class="dp__title">Mis mascotas 🐾</h1>
+      <p class="dp__sub">Gestiona los perfiles y QR de tus compañeros</p>
+    </div>
+    <button class="dp-btn dp-btn--primary" (click)="openCreate()">
+      + Agregar mascota
+    </button>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div class="dp-loading" *ngIf="loading()">
+    <div class="dp-spinner"></div>
+    <p>Cargando...</p>
+  </div>
+
+  <!-- ── Vacío ── -->
+  <div class="dp-empty" *ngIf="!loading() && pets().length === 0">
+    <span class="dp-empty__icon">🐾</span>
+    <h3>Aún no tienes mascotas</h3>
+    <p>Registra a tu primer compañero y genera su QR único.</p>
+    <button class="dp-btn dp-btn--primary" (click)="openCreate()">
+      Registrar mascota
+    </button>
+  </div>
+
+  <!-- ── Grid de cards ── -->
+  <div class="dp-grid" *ngIf="!loading() && pets().length > 0">
+
+    <div class="dp-card" *ngFor="let pet of pets()"
+      [class.dp-card--lost]="pet.status_id === 2">
+
+      <!-- Badge perdida -->
+      <div class="dp-card__lost-badge" *ngIf="pet.status_id === 2">
+        🚨 PERDIDA
+      </div>
+
+      <!-- Foto / avatar -->
+      <div class="dp-card__avatar">
+        <img *ngIf="pet.photo_url" [src]="pet.photo_url" [alt]="pet.name"/>
+        <span *ngIf="!pet.photo_url">{{ getPetEmoji(pet) }}</span>
+      </div>
+
+      <!-- Info -->
+      <div class="dp-card__body">
+        <h3 class="dp-card__name">{{ pet.name }}</h3>
+        <p class="dp-card__meta">
+          {{ pet.species?.name }}
+          <span *ngIf="pet.breed"> · {{ pet.breed.name }}</span>
+        </p>
+        <p class="dp-card__meta">
+          {{ pet.sex === 'male' ? '♂ Macho' : pet.sex === 'female' ? '♀ Hembra' : '❓' }}
+          <span *ngIf="pet.weight"> · {{ pet.weight }} {{ pet.weight_unit }}</span>
+        </p>
+
+        <!-- QR badge -->
+        <div class="dp-card__qr" *ngIf="pet.tag">
+          <span class="dp-card__qr-label">QR</span>
+          <code class="dp-card__qr-code">{{ pet.tag.public_code }}</code>
+        </div>
+        <div class="dp-card__qr dp-card__qr--none" *ngIf="!pet.tag">
+          🏷️ Sin placa asignada
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="dp-card__actions">
+        <a class="dp-btn dp-btn--ghost dp-btn--sm"
+  [routerLink]="['/dashboard/mascotas', pet.id]">
+  Ver detalle →
+</a>
+        <button class="dp-card__btn dp-card__btn--edit"
+          (click)="openEdit(pet)" title="Editar">
+          ✏️
+        </button>
+        <button class="dp-card__btn"
+          [class.dp-card__btn--lost]="pet.status_id !== 2"
+          [class.dp-card__btn--found]="pet.status_id === 2"
+          (click)="toggleLost(pet)"
+          [title]="pet.status_id === 2 ? 'Marcar como recuperada' : 'Reportar como perdida'">
+          {{ pet.status_id === 2 ? '✅' : '🚨' }}
+        </button>
+        <button class="dp-card__btn dp-card__btn--delete"
+          (click)="askDelete(pet)" title="Eliminar"
+          [disabled]="deleting() === pet.id">
+          🗑️
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODAL CREAR / EDITAR
+════════════════════════════════════════ -->
+<div class="dp-modal-overlay" *ngIf="modalOpen()" (click)="closeModal()">
+  <div class="dp-modal" (click)="$event.stopPropagation()">
+
+    <!-- Header modal -->
+    <div class="dp-modal__head">
+      <h2>{{ modalMode() === 'create' ? 'Nueva mascota 🐾' : 'Editar ' + editingPet()?.name }}</h2>
+      <button class="dp-modal__close" (click)="closeModal()">✕</button>
+    </div>
+
+    <!-- Error servidor -->
+    <div class="dp-server-error" *ngIf="serverError()">
+      ⚠️ {{ serverError() }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="dp-modal__body">
+
+      <!-- Foto -->
+      <div class="dp-photo-zone">
+        <div class="dp-photo-preview" *ngIf="photoPreview()">
+          <img [src]="photoPreview()" alt="foto"/>
+          <button type="button" class="dp-photo-clear" (click)="clearPhoto()">✕</button>
+        </div>
+        <label class="dp-photo-label" *ngIf="!photoPreview()">
+          <span>📷</span>
+          <p>Subir foto</p>
+          <input type="file" accept="image/*" (change)="onPhotoChange($event)" hidden/>
+        </label>
+      </div>
+
+      <!-- Nombre + Especie -->
+      <div class="field-row">
+        <div class="field" [class.field--error]="isInvalid('name')">
+          <label class="field__label">Nombre *</label>
+          <input class="field__input" type="text" formControlName="name" placeholder="Max"/>
+          <span class="field__error" *ngIf="isInvalid('name')">Requerido</span>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('species_id')">
+          <label class="field__label">Especie *</label>
+          <select class="field__input field__select" formControlName="species_id">
+            <option value="" disabled>Selecciona...</option>
+            <option *ngFor="let s of species()" [value]="s.id">{{ s.name }}</option>
+          </select>
+          <span class="field__error" *ngIf="isInvalid('species_id')">Requerido</span>
+        </div>
+      </div>
+
+      <!-- Raza + Sexo -->
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label">
+            Raza
+            <span class="field__optional">(opcional)</span>
+          </label>
+          <select
+  class="field__input field__select"
+  formControlName="breed_id">
+
+  <option value="">Selecciona una raza</option>
+
+  <option
+    *ngFor="let b of filteredBreeds()"
+    [value]="b.id">
+    {{ b.name }}
+  </option>
+
+</select>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('sex')">
+          <label class="field__label">Sexo *</label>
+          <div class="field__toggle-group">
+            <button type="button" class="field__toggle"
+              *ngFor="let s of sexOptions"
+              [class.field__toggle--active]="f('sex')?.value === s.value"
+              (click)="f('sex')?.setValue(s.value)">
+              {{ s.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fecha nacimiento + Color -->
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label">
+            Fecha de nacimiento
+            <span class="field__optional">(opcional)</span>
+          </label>
+          <input class="field__input" type="date" formControlName="birth_date"/>
+        </div>
+
+        <div class="field">
+          <label class="field__label">
+            Color
+            <span class="field__optional">(opcional)</span>
+          </label>
+          <input class="field__input" type="text" formControlName="color"
+                 placeholder="Dorado, negro..."/>
+        </div>
+      </div>
+
+      <!-- Peso + Microchip -->
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label">
+            Peso
+            <span class="field__optional">(opcional)</span>
+          </label>
+          <div class="field__age-wrap">
+            <input class="field__input field__input--age" type="number"
+                   formControlName="weight" placeholder="0" min="0" step="0.1"/>
+            <select class="field__input field__select field__select--age" formControlName="weight_unit">
+              <option *ngFor="let u of weightUnits" [value]="u">{{ u }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label">
+            N° microchip
+            <span class="field__optional">(opcional)</span>
+          </label>
+          <input class="field__input" type="text" formControlName="microchip_number"
+                 placeholder="985..."/>
+        </div>
+      </div>
+
+      <!-- Notas -->
+      <div class="field">
+        <label class="field__label">
+          Notas
+          <span class="field__optional">(opcional)</span>
+          <span class="field__counter">{{ notesLength }}/300</span>
+        </label>
+        <textarea class="field__input field__textarea" formControlName="notes"
+                  placeholder="Personalidad, alergias conocidas, datos importantes..."
+                  rows="3" maxlength="300"></textarea>
+      </div>
+
+    </div>
+
+    <!-- Footer modal -->
+    <div class="dp-modal__footer">
+      <button type="button" class="dp-btn dp-btn--ghost" (click)="closeModal()">
+        Cancelar
+      </button>
+      <button type="submit" class="dp-btn dp-btn--primary" [disabled]="saving()">
+        <span *ngIf="!saving()">
+          {{ modalMode() === 'create' ? 'Crear mascota' : 'Guardar cambios' }}
+        </span>
+        <span *ngIf="saving()" class="dp-spinner dp-spinner--sm"></span>
+      </button>
+    </div>
+
+    </form>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODAL CONFIRMAR BORRAR
+════════════════════════════════════════ -->
+<div class="dp-modal-overlay dp-modal-overlay--sm" *ngIf="confirmDelete()" (click)="cancelDelete()">
+  <div class="dp-confirm" (click)="$event.stopPropagation()">
+    <span class="dp-confirm__icon">🗑️</span>
+    <h3>¿Eliminar a {{ confirmDelete()?.name }}?</h3>
+    <p>Esta acción desactivará el perfil y liberará la placa QR. No se puede deshacer.</p>
+    <div class="dp-confirm__btns">
+      <button class="dp-btn dp-btn--ghost" (click)="cancelDelete()">Cancelar</button>
+      <button class="dp-btn dp-btn--danger" (click)="confirmDel()"
+        [disabled]="deleting() !== null">
+        <span *ngIf="deleting() === null">Sí, eliminar</span>
+        <span *ngIf="deleting() !== null" class="dp-spinner dp-spinner--sm"></span>
+      </button>
+    </div>
+  </div>
+</div>

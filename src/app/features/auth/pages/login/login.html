@@ -1,1 +1,74 @@
-<p>login works!</p>
+<div class="reg-page">
+
+  <!-- Header -->
+  <div class="reg-header">
+    <a class="reg-header__logo" routerLink="/">🐾 Huellita</a>
+    <p class="reg-header__sub">Inicia sesión para gestionar a tu mascota</p>
+  </div>
+
+  <!-- Card -->
+  <div class="reg-card">
+
+    <div class="reg-card__head">
+      <span class="reg-card__icon">🔐</span>
+      <h2>Bienvenido de nuevo</h2>
+      <p>Ingresa tus datos para continuar</p>
+    </div>
+
+    <!-- Error del servidor -->
+    <div class="reg-server-error" *ngIf="serverError()">
+      ⚠️ {{ serverError() }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+      <!-- Email -->
+      <div class="field" [class.field--error]="isInvalid('email')">
+        <label class="field__label">Correo electrónico</label>
+        <input class="field__input" type="email" formControlName="email"
+               placeholder="correo@ejemplo.com" autocomplete="email"/>
+        <span class="field__error" *ngIf="isInvalid('email')">
+          Ingresa un correo válido
+        </span>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="field" [class.field--error]="isInvalid('password')">
+        <label class="field__label">Contraseña</label>
+        <div class="field__pass-wrap">
+          <input class="field__input"
+                 [type]="showPass() ? 'text' : 'password'"
+                 formControlName="password"
+                 placeholder="Tu contraseña"
+                 autocomplete="current-password"/>
+          <button type="button" class="field__eye" (click)="togglePass()">
+            {{ showPass() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="field__error" *ngIf="isInvalid('password')">
+          Mínimo 8 caracteres
+        </span>
+      </div>
+
+      <!-- Olvidé mi contraseña -->
+      <div style="text-align: right; margin-bottom: 20px;">
+        <a href="#" class="field__link" style="font-size: 13px;">
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-reg btn-reg--primary" [disabled]="loading()">
+        <span *ngIf="!loading()">Iniciar sesión</span>
+        <span *ngIf="loading()" class="btn-reg__spinner"></span>
+      </button>
+
+      <p class="reg-card__login">
+        ¿No tienes cuenta?
+        <a routerLink="/registro" class="field__link">Regístrate gratis</a>
+      </p>
+
+    </form>
+  </div>
+
+</div>

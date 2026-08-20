@@ -1,0 +1,250 @@
+<!-- src/app/features/admin/pages/suscripciones/admin-suscripciones.html -->
+
+<div class="as">
+
+  <!-- Header -->
+  <div class="as__header">
+    <div>
+      <h1 class="as__title">Suscripciones 💳</h1>
+      <p class="as__sub">Gestiona los planes activos de los clientes</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="as-stats" *ngIf="stats()">
+    <div class="as-stat as-stat--blue">
+      <span class="as-stat__icon">💳</span>
+      <div>
+        <p class="as-stat__num">{{ stats().active_subs }}</p>
+        <p class="as-stat__label">Suscripciones activas</p>
+      </div>
+    </div>
+    <div class="as-stat as-stat--green">
+      <span class="as-stat__icon">👥</span>
+      <div>
+        <p class="as-stat__num">{{ stats().users }}</p>
+        <p class="as-stat__label">Usuarios totales</p>
+      </div>
+    </div>
+    <div class="as-stat as-stat--orange">
+      <span class="as-stat__icon">🐾</span>
+      <div>
+        <p class="as-stat__num">{{ stats().pets.total }}</p>
+        <p class="as-stat__label">Mascotas registradas</p>
+      </div>
+    </div>
+    <div class="as-stat">
+      <span class="as-stat__icon">📋</span>
+      <div>
+        <p class="as-stat__num">{{ total() }}</p>
+        <p class="as-stat__label">Total suscripciones</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="as-filters">
+
+    <input class="as-filter__input" type="text"
+      placeholder="Buscar por email o nombre..."
+      [(ngModel)]="filterSearch"
+      (ngModelChange)="filterSearch.set($event)"/>
+
+    <select class="as-filter__select"
+      [(ngModel)]="filterStatus"
+      (ngModelChange)="filterStatus.set(+$event || ''); applyFilters()">
+      <option value="">Todos los estados</option>
+      <option value="1">Activas</option>
+      <option value="2">Pendientes</option>
+      <option value="3">Canceladas</option>
+      <option value="4">Vencidas</option>
+    </select>
+
+    <button class="as-btn as-btn--ghost as-btn--sm"
+      *ngIf="filterStatus() !== '' || filterSearch()"
+      (click)="clearFilters()">
+      × Limpiar
+    </button>
+
+  </div>
+
+  <!-- Loading -->
+  <div class="as-loading" *ngIf="loading()">
+    <div class="as-spinner"></div>
+    <p>Cargando suscripciones...</p>
+  </div>
+
+  <!-- Tabla -->
+  <div class="as-table-wrap" *ngIf="!loading()">
+    <table class="as-table">
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Plan</th>
+          <th>Estado</th>
+          <th>Inicio</th>
+          <th>Vence</th>
+          <th>Días restantes</th>
+          <th>Proveedor</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of filteredSubs">
+          <td>
+            <div class="as-user-cell">
+              <div class="as-user-avatar">
+                {{ s.user?.first_name?.[0] }}{{ s.user?.last_name?.[0] }}
+              </div>
+              <div>
+                <p class="as-user-name">
+                  {{ s.user?.first_name }} {{ s.user?.last_name }}
+                </p>
+                <small class="as-muted">{{ s.user?.email }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div>
+              <p class="as-plan-name">{{ s.plan?.name }}</p>
+              <small class="as-muted">
+                {{ formatPrice(s.plan?.price ?? 0) }}
+                · {{ getPeriodLabel(s.plan?.billing_period ?? '') }}
+                · {{ s.plan?.max_pets }} mascota(s)
+              </small>
+            </div>
+          </td>
+          <td>
+            <span class="as-status" [ngClass]="getStatusClass(s.status_id)">
+              {{ getStatusLabel(s.status_id) }}
+            </span>
+          </td>
+          <td class="as-muted">{{ s.starts_at | date:"d MMM yyyy" }}</td>
+          <td class="as-muted">
+            <span *ngIf="s.ends_at">{{ s.ends_at | date:"d MMM yyyy" }}</span>
+            <span *ngIf="!s.ends_at">—</span>
+          </td>
+          <td>
+            <span *ngIf="daysLeft(s) !== null"
+              [class.as-days--warning]="(daysLeft(s) ?? 0) <= 7"
+              [class.as-days--danger]="(daysLeft(s) ?? 0) === 0">
+              {{ daysLeft(s) }} días
+            </span>
+            <span *ngIf="daysLeft(s) === null" class="as-muted">—</span>
+          </td>
+          <td class="as-muted">{{ s.payment_provider ?? '—' }}</td>
+          <td>
+            <button class="as-icon-btn" (click)="selectedSub.set(s)" title="Ver detalle">
+              🔍
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredSubs.length === 0">
+          <td colspan="8" class="as-empty-row">
+            No hay suscripciones que coincidan con los filtros
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="as-pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button class="as-btn as-btn--ghost as-btn--sm"
+      (click)="prevPage()" [disabled]="currentPage() === 1">← Anterior</button>
+    <span class="as-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+    <button class="as-btn as-btn--ghost as-btn--sm"
+      (click)="nextPage()" [disabled]="currentPage() === totalPages()">Siguiente →</button>
+  </div>
+
+</div>
+
+
+<!-- ════════ PANEL DETALLE ════════ -->
+<div class="as-overlay" *ngIf="selectedSub()" (click)="selectedSub.set(null)">
+  <aside class="as-detail" (click)="$event.stopPropagation()">
+
+    <div class="as-detail__head">
+      <h2>Detalle de suscripción</h2>
+      <button class="as-detail__close" (click)="selectedSub.set(null)">✕</button>
+    </div>
+
+    <div class="as-detail__body" *ngIf="selectedSub() as s">
+
+      <!-- Cliente -->
+      <div class="as-detail__section">
+        <h3>👤 Cliente</h3>
+        <div class="as-detail__grid">
+          <div class="as-detail__row">
+            <span>Nombre</span>
+            <strong>{{ s.user?.first_name }} {{ s.user?.last_name }}</strong>
+          </div>
+          <div class="as-detail__row">
+            <span>Email</span>
+            <strong>{{ s.user?.email }}</strong>
+          </div>
+          <div class="as-detail__row" *ngIf="s.user?.city">
+            <span>Ciudad</span>
+            <strong>{{ s.user?.city }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan -->
+      <div class="as-detail__section">
+        <h3>📋 Plan</h3>
+        <div class="as-detail__grid">
+          <div class="as-detail__row">
+            <span>Plan</span>
+            <strong>{{ s.plan?.name }}</strong>
+          </div>
+          <div class="as-detail__row">
+            <span>Precio</span>
+            <strong>{{ formatPrice(s.plan?.price ?? 0) }} {{ getPeriodLabel(s.plan?.billing_period ?? '') }}</strong>
+          </div>
+          <div class="as-detail__row">
+            <span>Mascotas permitidas</span>
+            <strong>{{ s.plan?.max_pets }}</strong>
+          </div>
+          <div class="as-detail__row">
+            <span>Estado</span>
+            <span class="as-status" [ngClass]="getStatusClass(s.status_id)">
+              {{ getStatusLabel(s.status_id) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fechas -->
+      <div class="as-detail__section">
+        <h3>📅 Fechas</h3>
+        <div class="as-detail__grid">
+          <div class="as-detail__row">
+            <span>Inicio</span>
+            <strong>{{ s.starts_at | date:"d MMM yyyy" }}</strong>
+          </div>
+          <div class="as-detail__row" *ngIf="s.ends_at">
+            <span>Vencimiento</span>
+            <strong>{{ s.ends_at | date:"d MMM yyyy" }}</strong>
+          </div>
+          <div class="as-detail__row" *ngIf="daysLeft(s) !== null">
+            <span>Días restantes</span>
+            <strong [class.as-days--warning]="(daysLeft(s) ?? 0) <= 7">
+              {{ daysLeft(s) }} días
+            </strong>
+          </div>
+          <div class="as-detail__row" *ngIf="s.cancelled_at">
+            <span>Cancelada</span>
+            <strong>{{ s.cancelled_at | date:"d MMM yyyy" }}</strong>
+          </div>
+          <div class="as-detail__row">
+            <span>Proveedor pago</span>
+            <strong>{{ s.payment_provider ?? '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>

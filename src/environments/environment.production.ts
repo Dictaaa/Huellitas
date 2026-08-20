@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl:     'https://api.huellita.co',
+  apiUrl:     'http://localhost:4000',
+  wompiPublicKey: 'pub_test_xxxxx',
 };

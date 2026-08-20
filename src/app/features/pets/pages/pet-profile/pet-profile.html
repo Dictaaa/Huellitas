@@ -1,108 +1,238 @@
 <!-- src/app/features/pets/pages/pet-profile/pet-profile.html -->
 
-<!-- LOADING -->
-<div class="profile-loading" *ngIf="state() === 'loading'">
-  <div class="profile-loading__spinner"></div>
-  <p>Buscando a tu mascota...</p>
+<!-- ══ LOADING ══ -->
+<div class="pp-loading" *ngIf="state() === 'loading'">
+  <div class="pp-spinner"></div>
+  <p>Cargando perfil...</p>
 </div>
 
-<!-- NOT FOUND -->
-<div class="profile-error" *ngIf="state() === 'not-found'">
-  <span class="profile-error__icon">🐾</span>
+<!-- ══ NOT FOUND ══ -->
+<div class="pp-error" *ngIf="state() === 'not-found'">
+  <span class="pp-error__icon">🐾</span>
   <h2>Perfil no encontrado</h2>
-  <p>Este QR no está registrado en Huellita o el perfil fue eliminado.</p>
-  <a href="/" class="btn-error">Ir a Huellita</a>
+  <p>Este QR no está registrado en Huellita o el perfil no está activo.</p>
+  <a href="https://huellita.co" class="pp-btn pp-btn--primary">
+    Conocer Huellita
+  </a>
 </div>
 
-<!-- ERROR GENÉRICO -->
-<div class="profile-error" *ngIf="state() === 'error'">
-  <span class="profile-error__icon">⚠️</span>
-  <h2>Algo salió mal</h2>
-  <p>No pudimos cargar el perfil. Intenta de nuevo en un momento.</p>
-  <a href="." class="btn-error">Reintentar</a>
+<!-- ══ ERROR ══ -->
+<div class="pp-error" *ngIf="state() === 'error'">
+  <span class="pp-error__icon">⚠️</span>
+  <h2>Error al cargar</h2>
+  <p>No pudimos obtener el perfil. Intenta de nuevo.</p>
+  <button class="pp-btn pp-btn--primary" (click)="loadProfile(code())">
+    Reintentar
+  </button>
 </div>
 
-<!-- ÉXITO -->
-<ng-container *ngIf="state() === 'success' && pet() as p">
+<!-- ══ ÉXITO ══ -->
+<ng-container *ngIf="state() === 'success' && profile() as p">
 
-  <!-- Banner perdido -->
-  <div class="profile-lost-alert" *ngIf="isLost()">
-    <div class="profile-lost-alert__inner">
-      <span class="profile-lost-alert__icon">🚨</span>
+  <!-- Banner perdida -->
+  <div class="pp-lost-banner" *ngIf="isLost">
+    <div class="pp-lost-banner__inner">
+      <span class="pp-lost-banner__icon">🚨</span>
       <div>
         <strong>¡Esta mascota está perdida!</strong>
-        <p *ngIf="p.lostZone">Última vez vista en {{ p.lostZone }}, {{ p.city }}.</p>
-        <p *ngIf="p.lostSince">Desaparecida desde el {{ p.lostSince | date:'d \'de\' MMMM yyyy' }}</p>
+        <p *ngIf="p.lost_report?.last_seen_location">
+          Última vez vista en {{ p.lost_report?.last_seen_location }}
+        </p>
+        <p *ngIf="p.lost_report?.lost_at">
+          Desde el {{ p.lost_report?.lost_at | date:"d 'de' MMMM yyyy" }}
+        </p>
       </div>
     </div>
   </div>
 
-  <!-- Layout -->
-  <div class="profile-page" [class.profile-page--public]="isPublicView">
+  <!-- Página principal -->
+  <div class="pp-page">
 
-    <!-- Tarjeta de mascota -->
-    <div class="profile-page__card">
-      <app-pet-card
-        [pet]="p"
-        [mode]="isPublicView ? 'public' : 'owned'">
-      </app-pet-card>
-    </div>
+    <!-- Card de la mascota -->
+    <div class="pp-card" [class.pp-card--lost]="isLost">
 
-    <!-- Panel lateral -->
-    <div class="profile-page__side">
-
-      <!-- QR para el dueño -->
-      <div class="profile-qr-section" *ngIf="!isPublicView">
-        <h3 class="profile-section-title">Código QR de {{ p.name }}</h3>
-        <p class="profile-section-sub">Descárgalo e imprímelo para el collar.</p>
-        <app-qr-card
-          [token]="p.token"
-          [petName]="p.name"
-          [petEmoji]="p.emoji"
-          [accentColor]="p.color"
-          [showDownload]="true">
-        </app-qr-card>
+      <!-- Foto / avatar -->
+      <div class="pp-card__photo">
+        <img *ngIf="p.photo" [src]="p.photo" [alt]="p.name"/>
+        <span *ngIf="!p.photo" class="pp-card__emoji">
+          {{ getPetEmoji(p.species) }}
+        </span>
       </div>
 
-      <!-- Caja de ayuda para quien encontró la mascota -->
-      <div class="profile-found-box" *ngIf="isPublicView">
-        <h3>¿Encontraste a {{ p.name }}?</h3>
-        <p>
-          Usa los botones para avisar al dueño.
-          Cada segundo cuenta cuando una mascota está perdida 🐾
+      <!-- Info básica -->
+      <div class="pp-card__body">
+        <h1 class="pp-card__name" *ngIf="p.name">{{ p.name }}</h1>
+
+        <p class="pp-card__breed" *ngIf="p.species || p.breed">
+          {{ p.species }}<span *ngIf="p.breed"> · {{ p.breed }}</span>
         </p>
 
-        <div class="profile-found-box__actions">
-          <a class="btn-wa"
-            [href]="whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer">
+        <!-- Stats -->
+        <div class="pp-stats">
+          <div class="pp-stat" *ngIf="p.age">
+            <span class="pp-stat__label">Edad</span>
+            <span class="pp-stat__val">{{ p.age }}</span>
+          </div>
+          <div class="pp-stat" *ngIf="p.weight">
+            <span class="pp-stat__label">Peso</span>
+            <span class="pp-stat__val">{{ p.weight }}</span>
+          </div>
+          <div class="pp-stat" *ngIf="p.city">
+            <span class="pp-stat__label">Ciudad</span>
+            <span class="pp-stat__val">{{ p.city }}</span>
+          </div>
+          <div class="pp-stat" *ngIf="p.owner_name">
+            <span class="pp-stat__label">Dueño</span>
+            <span class="pp-stat__val">{{ p.owner_name }}</span>
+          </div>
+        </div>
+
+        <!-- Alertas médicas -->
+        <div class="pp-alerts" *ngIf="p.medical_alerts?.length">
+          <p class="pp-alerts__title">⚠️ Alertas médicas</p>
+          <div class="pp-alert" *ngFor="let a of p.medical_alerts"
+            [style.border-left-color]="severityColor(a.severity)">
+            {{ a.title }}
+          </div>
+        </div>
+
+        <!-- Botones de contacto -->
+        <div class="pp-actions">
+
+          <button class="pp-btn pp-btn--whatsapp"
+            *ngIf="p.allow_whatsapp && p.whatsapp_url"
+            (click)="openWhatsApp()">
             💬 WhatsApp al dueño
-          </a>
-          <a class="btn-call"
-            [href]="callUrl"
-            *ngIf="!p.owner.hidePhone">
+          </button>
+
+          <button class="pp-btn pp-btn--call"
+            *ngIf="p.allow_call && p.owner_phone"
+            (click)="call()">
             📞 Llamar ahora
-          </a>
+          </button>
+
+          <button class="pp-btn pp-btn--found"
+            *ngIf="p.allow_location_report"
+            (click)="openFoundForm()">
+            📍 Encontré a esta mascota
+          </button>
+
         </div>
 
-        <div class="profile-found-box__tips">
-          <p class="profile-found-box__tip-title">Mientras esperas al dueño:</p>
-          <ul>
-            <li>🏠 Lleva a {{ p.name }} a un lugar seguro y fresco.</li>
-            <li>💧 Ofrécele agua si tiene sed.</li>
-            <li>🚫 No le des comida sin saber sus alergias.</li>
-          </ul>
-        </div>
       </div>
-
-      <!-- Promo Huellita -->
-      <div class="profile-promo" *ngIf="isPublicView">
-        <p class="profile-promo__text">¿Tu mascota tiene su perfil Huellita?</p>
-        <a href="/">🐾 Crear perfil gratis</a>
-      </div>
-
     </div>
+
+    <!-- Caja de consejos -->
+    <div class="pp-tips" *ngIf="isLost">
+      <p class="pp-tips__title">Mientras esperas al dueño:</p>
+      <ul>
+        <li>🏠 Lleva a {{ p.name || 'la mascota' }} a un lugar seguro y fresco</li>
+        <li>💧 Ofrécele agua si tiene sed</li>
+        <li>🚫 No le des comida sin saber sus alergias</li>
+        <li>📱 Envía tu ubicación al dueño por WhatsApp</li>
+      </ul>
+    </div>
+
+    <!-- Promo Huellita -->
+    <div class="pp-promo">
+      <span>🐾</span>
+      <p>¿Tu mascota tiene su perfil Huellita?</p>
+      <a href="https://huellita.co/registro" class="pp-btn pp-btn--ghost pp-btn--sm">
+        Crear perfil gratis
+      </a>
+    </div>
+
   </div>
 
 </ng-container>
+
+
+<!-- ════════════════════════════
+     MODAL: "ENCONTRÉ A..."
+════════════════════════════ -->
+<div class="pp-overlay"
+  *ngIf="foundStep() === 'form' || foundStep() === 'sent'"
+  (click)="closeFoundForm()">
+
+  <div class="pp-modal" (click)="$event.stopPropagation()">
+
+    <!-- Enviado con éxito -->
+    <ng-container *ngIf="foundStep() === 'sent'">
+      <div class="pp-modal__success">
+        <span>🎉</span>
+        <h3>¡Reporte enviado!</h3>
+        <p>Le notificamos al dueño. Gracias por ayudar 🐾</p>
+        <button class="pp-btn pp-btn--primary" (click)="closeFoundForm()">
+          Cerrar
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Formulario -->
+    <ng-container *ngIf="foundStep() === 'form'">
+
+      <div class="pp-modal__head">
+        <h2>Encontré a {{ profile()?.name || 'esta mascota' }}</h2>
+        <button class="pp-modal__close" (click)="closeFoundForm()">✕</button>
+      </div>
+
+      <div class="pp-modal__body">
+
+        <p class="pp-modal__sub">
+          Llena los datos que puedas. Todo es opcional pero ayuda al dueño a encontrarte.
+        </p>
+
+        <div class="pp-server-error" *ngIf="foundError()">
+          ⚠️ {{ foundError() }}
+        </div>
+
+        <form [formGroup]="foundForm" (ngSubmit)="submitFound()" novalidate>
+
+          <div class="field">
+            <label class="field__label">Tu nombre <span class="field__optional">(opcional)</span></label>
+            <input class="field__input" type="text" formControlName="finder_name"
+                   placeholder="Juan García"/>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Tu teléfono <span class="field__optional">(opcional)</span></label>
+            <div class="field__prefix-wrap">
+              <span class="field__prefix">🇨🇴 +57</span>
+              <input class="field__input field__input--prefixed" type="tel"
+                     formControlName="finder_phone" placeholder="3001234567" maxlength="10"/>
+            </div>
+            <span class="field__error" *ngIf="foundForm.get('finder_phone')?.invalid && foundForm.get('finder_phone')?.touched">
+              10 dígitos sin espacios
+            </span>
+          </div>
+
+          <div class="field">
+            <label class="field__label">¿Dónde la encontraste? <span class="field__optional">(opcional)</span></label>
+            <input class="field__input" type="text" formControlName="found_location"
+                   placeholder="Parque El Virrey, Bogotá..."/>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Mensaje <span class="field__optional">(opcional)</span></label>
+            <textarea class="field__input field__textarea" formControlName="finder_message"
+                      placeholder="Cuéntale al dueño cómo está la mascota..."
+                      rows="3"></textarea>
+          </div>
+
+          <div class="pp-modal__footer">
+            <button type="button" class="pp-btn pp-btn--ghost" (click)="closeFoundForm()">
+              Cancelar
+            </button>
+            <button type="submit" class="pp-btn pp-btn--primary" [disabled]="sendingFound()">
+              <span *ngIf="!sendingFound()">Enviar reporte</span>
+              <span *ngIf="sendingFound()" class="pp-spinner pp-spinner--sm"></span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </ng-container>
+
+  </div>
+</div>

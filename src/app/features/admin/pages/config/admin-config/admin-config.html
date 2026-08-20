@@ -1,0 +1,61 @@
+<!-- src/app/features/admin/pages/config/admin-config.html -->
+
+<div class="ac">
+
+  <div class="ac__header">
+    <h1 class="ac__title">Configuración ⚙️</h1>
+    <p class="ac__sub">Edita los parámetros globales de la plataforma</p>
+  </div>
+
+  <div class="ac-loading" *ngIf="loading()">
+    <div class="ac-spinner"></div>
+    <p>Cargando configuración...</p>
+  </div>
+
+  <div class="ac-success" *ngIf="success()">✅ {{ success() }}</div>
+  <div class="ac-error"   *ngIf="error()">⚠️ {{ error() }}</div>
+
+  <div class="ac-section" *ngIf="!loading()">
+    <h2>🏷️ Configuración de la placa física</h2>
+    <p class="ac-section__sub">
+      Estos valores se muestran a los clientes antes de registrar una mascota.
+    </p>
+
+    <div class="ac-rows">
+      <div class="ac-row" *ngFor="let row of rows()">
+        <div class="ac-row__info">
+          <label class="ac-row__label">{{ getLabel(row.key) }}</label>
+          <p class="ac-row__desc">{{ row.description }}</p>
+          <!-- Preview del precio formateado -->
+          <p class="ac-row__preview" *ngIf="isPlacaPrice(row.key)">
+            Vista previa: <strong>{{ formatPrice(row.value) }}</strong>
+          </p>
+        </div>
+        <div class="ac-row__control">
+          <input class="ac-input"
+            type="text"
+            [(ngModel)]="row.value"
+            [placeholder]="row.key === 'placa_price' ? 'Ej: 25000' : ''"/>
+          <button class="ac-btn ac-btn--save"
+            (click)="save(row)"
+            [disabled]="saving() === row.key">
+            <span *ngIf="saving() !== row.key">Guardar</span>
+            <span *ngIf="saving() === row.key" class="ac-spinner ac-spinner--sm"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info de cómo funciona -->
+  <div class="ac-info">
+    <h3>ℹ️ ¿Cómo funciona el precio de la placa?</h3>
+    <ul>
+      <li>Si <code>placa_price</code> es <strong>0</strong> → no se cobra la placa (gratis)</li>
+      <li>Si <code>placa_enabled</code> es <strong>false</strong> → no se muestra el cobro</li>
+      <li>El precio se muestra en la página de planes y al crear cada mascota</li>
+      <li>Se cobra <strong>una sola vez</strong> por mascota al momento de crearla</li>
+    </ul>
+  </div>
+
+</div>

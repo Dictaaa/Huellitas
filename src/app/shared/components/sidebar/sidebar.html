@@ -1,0 +1,38 @@
+<!-- src/app/features/dashboard/components/sidebar/sidebar.html -->
+
+<aside class="sidebar" [class.sidebar--open]="open">
+
+  <!-- Nav links -->
+  <nav class="sidebar__nav">
+    <ul>
+      <li *ngFor="let item of navItems">
+        <a class="sidebar__link"
+          [routerLink]="item.path"
+          routerLinkActive="sidebar__link--active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+          (click)="onLinkClick()"
+          [title]="item.label">
+
+          <span class="sidebar__icon">{{ item.icon }}</span>
+          <span class="sidebar__label">{{ item.label }}</span>
+
+          <span class="sidebar__badge" *ngIf="item.badge">
+            {{ item.badge }}
+          </span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Footer del sidebar -->
+  <div class="sidebar__footer">
+    <a class="sidebar__link sidebar__link--muted"
+      routerLink="/"
+      (click)="onLinkClick()"
+      title="Volver al inicio">
+      <span class="sidebar__icon">🌐</span>
+      <span class="sidebar__label">Ir al sitio</span>
+    </a>
+  </div>
+
+</aside>

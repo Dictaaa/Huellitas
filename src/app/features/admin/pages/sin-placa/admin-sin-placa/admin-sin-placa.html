@@ -1,0 +1,272 @@
+<!-- src/app/features/admin/pages/sin-placa/admin-sin-placa.html -->
+
+<div class="asp">
+
+  <!-- Header -->
+  <div class="asp__header">
+    <div>
+      <h1 class="asp__title">Mascotas sin placa 🐾</h1>
+      <p class="asp__sub">
+        Mascotas registradas que aún no tienen su placa física enviada
+      </p>
+    </div>
+    <div class="asp__header-stats">
+      <div class="asp-stat-pill">
+        <span>📦 Pendientes de envío</span>
+        <strong>{{ total() }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="asp-filters">
+    <input class="asp-filter__input" type="text"
+      placeholder="Buscar por mascota, dueño o email..."
+      [(ngModel)]="filterSearch"
+      (input)="filterSearch.set($any($event.target).value)"/>
+
+    <input class="asp-filter__input" type="text"
+      placeholder="Filtrar por ciudad..."
+      [(ngModel)]="filterCity"
+      (input)="filterCity.set($any($event.target).value)"/>
+
+    <button class="asp-btn asp-btn--ghost asp-btn--sm"
+      *ngIf="filterSearch() || filterCity()"
+      (click)="filterSearch.set(''); filterCity.set('')">
+      × Limpiar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="asp-loading" *ngIf="loading()">
+    <div class="asp-spinner"></div>
+    <p>Cargando mascotas pendientes...</p>
+  </div>
+
+  <!-- Vacío -->
+  <div class="asp-empty" *ngIf="!loading() && filteredPets.length === 0">
+    <span>🎉</span>
+    <h3>
+      {{ pets().length === 0
+         ? '¡Todas las mascotas tienen placa!'
+         : 'No hay resultados con esos filtros' }}
+    </h3>
+    <p *ngIf="pets().length === 0">No hay mascotas pendientes de envío.</p>
+  </div>
+
+  <!-- Grid de cards -->
+  <div class="asp-grid" *ngIf="!loading() && filteredPets.length > 0">
+
+    <div class="asp-card" *ngFor="let pet of filteredPets"
+      [class.asp-card--no-plan]="!hasPlan(pet)">
+
+      <!-- Badge sin plan -->
+      <div class="asp-card__no-plan-badge" *ngIf="!hasPlan(pet)">
+        ⚠️ Sin plan activo
+      </div>
+
+      <!-- Foto / avatar -->
+      <div class="asp-card__photo">
+        <img *ngIf="pet.photo_url" [src]="pet.photo_url" [alt]="pet.name"/>
+        <span *ngIf="!pet.photo_url">{{ getPetEmoji(pet) }}</span>
+      </div>
+
+      <!-- Info mascota -->
+      <div class="asp-card__body">
+        <h3 class="asp-card__name">{{ pet.name }}</h3>
+        <p class="asp-card__breed">
+          {{ pet.species?.name }}
+          <span *ngIf="pet.breed"> · {{ pet.breed.name }}</span>
+        </p>
+
+        <!-- Dueño -->
+        <div class="asp-card__owner" *ngIf="pet.owner">
+          <div class="asp-owner-avatar">
+            {{ pet.owner.first_name[0] }}{{ pet.owner.last_name[0] }}
+          </div>
+          <div>
+            <p class="asp-owner-name">
+              {{ pet.owner.first_name }} {{ pet.owner.last_name }}
+            </p>
+            <p class="asp-muted">{{ pet.owner.email }}</p>
+            <p class="asp-muted" *ngIf="pet.owner.phone">
+              📱 {{ pet.owner.phone }}
+            </p>
+            <p class="asp-muted" *ngIf="pet.owner.city">
+              📍 {{ pet.owner.city }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Plan -->
+        <span class="asp-plan-badge" [class.asp-plan-badge--ok]="hasPlan(pet)"
+          [class.asp-plan-badge--none]="!hasPlan(pet)">
+          {{ hasPlan(pet) ? '💳 ' + getPlanName(pet) : '❌ Sin plan activo' }}
+        </span>
+
+        <!-- Fecha registro -->
+        <p class="asp-muted asp-card__date">
+          Registrada {{ pet.created_at | date:"d MMM yyyy" }}
+        </p>
+      </div>
+
+      <!-- Acciones -->
+      <div class="asp-card__actions">
+        <button class="asp-btn asp-btn--primary asp-btn--sm"
+          (click)="assignTag(pet)"
+          [disabled]="assigningId() === pet.id || !hasPlan(pet)"
+          [title]="!hasPlan(pet) ? 'El dueño debe tener un plan activo' : 'Asignar placa existente'">
+          <span *ngIf="assigningId() !== pet.id">🏷️ Asignar placa</span>
+          <span *ngIf="assigningId() === pet.id" class="asp-spinner asp-spinner--sm"></span>
+        </button>
+
+        <button class="asp-btn asp-btn--ghost asp-btn--sm"
+          (click)="generateAutoTag(pet)"
+          [disabled]="assigningId() === pet.id || !hasPlan(pet)"
+          title="Generar código QR automático">
+          ⚡ Generar QR
+        </button>
+
+        <button class="asp-btn asp-btn--ghost asp-btn--sm"
+          (click)="selectedPet.set(pet)">
+          🔍 Ver detalle
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Paginación -->
+  <div class="asp-pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button class="asp-btn asp-btn--ghost asp-btn--sm"
+      (click)="prevPage()" [disabled]="currentPage() === 1">← Anterior</button>
+    <span class="asp-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+    <button class="asp-btn asp-btn--ghost asp-btn--sm"
+      (click)="nextPage()" [disabled]="currentPage() === totalPages()">Siguiente →</button>
+  </div>
+
+  <!-- Info -->
+  <div class="asp-info">
+    <p>
+      💡 <strong>Flujo:</strong> Cliente se registra → elige plan → crea mascota →
+      el sistema genera el QR digital automáticamente → tú envías la placa física.
+    </p>
+    <p>
+      🏷️ Usa <strong>"Asignar placa"</strong> si ya tienes una placa física con código generado,
+      o <strong>"Generar QR"</strong> para crear uno nuevo desde aquí.
+    </p>
+  </div>
+
+</div>
+
+
+<!-- ════════ PANEL DETALLE ════════ -->
+<div class="asp-overlay" *ngIf="selectedPet()" (click)="selectedPet.set(null)">
+  <aside class="asp-detail" (click)="$event.stopPropagation()">
+
+    <div class="asp-detail__head">
+      <h2>Detalle de mascota</h2>
+      <button class="asp-detail__close" (click)="selectedPet.set(null)">✕</button>
+    </div>
+
+    <div class="asp-detail__body" *ngIf="selectedPet() as pet">
+
+      <!-- Foto -->
+      <div class="asp-detail__photo">
+        <img *ngIf="pet.photo_url" [src]="pet.photo_url" [alt]="pet.name"/>
+        <span *ngIf="!pet.photo_url">{{ getPetEmoji(pet) }}</span>
+      </div>
+
+      <!-- Mascota -->
+      <div class="asp-detail__section">
+        <h3>🐾 Mascota</h3>
+        <div class="asp-detail__grid">
+          <div class="asp-detail__row">
+            <span>Nombre</span>
+            <strong>{{ pet.name }}</strong>
+          </div>
+          <div class="asp-detail__row">
+            <span>Especie</span>
+            <strong>{{ pet.species?.name }}</strong>
+          </div>
+          <div class="asp-detail__row" *ngIf="pet.breed">
+            <span>Raza</span>
+            <strong>{{ pet.breed.name }}</strong>
+          </div>
+          <div class="asp-detail__row">
+            <span>Sexo</span>
+            <strong>{{ pet.sex === 'male' ? '♂ Macho' : pet.sex === 'female' ? '♀ Hembra' : '—' }}</strong>
+          </div>
+          <div class="asp-detail__row">
+            <span>Registrada</span>
+            <strong>{{ pet.created_at | date:"d MMM yyyy" }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dueño -->
+      <div class="asp-detail__section" *ngIf="pet.owner">
+        <h3>👤 Dueño</h3>
+        <div class="asp-detail__grid">
+          <div class="asp-detail__row">
+            <span>Nombre</span>
+            <strong>{{ pet.owner.first_name }} {{ pet.owner.last_name }}</strong>
+          </div>
+          <div class="asp-detail__row">
+            <span>Email</span>
+            <strong>{{ pet.owner.email }}</strong>
+          </div>
+          <div class="asp-detail__row" *ngIf="pet.owner.phone">
+            <span>Teléfono</span>
+            <strong>{{ pet.owner.phone }}</strong>
+          </div>
+          <div class="asp-detail__row" *ngIf="pet.owner.city">
+            <span>Ciudad (envío)</span>
+            <strong>{{ pet.owner.city }}</strong>
+          </div>
+        </div>
+
+        <!-- WhatsApp rápido -->
+        <a *ngIf="pet.owner.phone"
+          [href]="'https://wa.me/57' + pet.owner.phone + '?text=' + ('Hola ' + pet.owner.first_name + ', tu placa de ' + pet.name + ' está en camino 🐾')"
+          target="_blank"
+          class="asp-btn asp-btn--whatsapp asp-btn--sm">
+          💬 Contactar por WhatsApp
+        </a>
+      </div>
+
+      <!-- Plan -->
+      <div class="asp-detail__section">
+        <h3>💳 Plan</h3>
+        <div class="asp-detail__grid">
+          <div class="asp-detail__row">
+            <span>Plan activo</span>
+            <strong>{{ getPlanName(pet) }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="asp-detail__section">
+        <h3>⚡ Acciones</h3>
+        <div class="asp-detail__actions">
+          <button class="asp-btn asp-btn--primary"
+            (click)="assignTag(pet)"
+            [disabled]="assigningId() === pet.id || !hasPlan(pet)">
+            🏷️ Asignar placa existente
+          </button>
+          <button class="asp-btn asp-btn--ghost"
+            (click)="generateAutoTag(pet)"
+            [disabled]="assigningId() === pet.id || !hasPlan(pet)">
+            ⚡ Generar QR automático
+          </button>
+        </div>
+        <p class="asp-muted" *ngIf="!hasPlan(pet)" style="margin-top:8px">
+          ⚠️ El dueño debe activar un plan antes de asignar una placa.
+        </p>
+      </div>
+
+    </div>
+  </aside>
+</div>

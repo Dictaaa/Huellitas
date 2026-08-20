@@ -1,84 +1,122 @@
 // src/app/features/pets/pages/pet-profile/pet-profile.ts
-
 import {
-  Component, OnInit, inject, signal, computed
+  Component, OnInit, inject, signal
 } from '@angular/core';
 import { CommonModule }   from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { switchMap, catchError, of } from 'rxjs';
-
-import { PetService }       from '../../../../core/services/pet.service';
-import { Pet }              from '../../../../core/models/pet.model';
-import { PetCard } from '../../../../shared/components/pet-card/pet-card';
-import { QrCard }  from '../../../../shared/components/qr-card/qr-card';
+import { RouterModule, ActivatedRoute } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  PublicPetService, PublicProfile
+} from '../../../../core/services/public-pet.service';
 
 type PageState = 'loading' | 'success' | 'not-found' | 'error';
+type FoundStep = 'idle' | 'form' | 'sent';
 
 @Component({
   selector:    'app-pet-profile',
   standalone:  true,
-  imports:     [CommonModule, PetCard, QrCard],
+  imports:     [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './pet-profile.html',
   styleUrl:    './pet-profile.scss',
 })
 export class PetProfileComponent implements OnInit {
 
   private route      = inject(ActivatedRoute);
-  private petService = inject(PetService);
+  private petService = inject(PublicPetService);
+  private fb         = inject(FormBuilder);
 
-  state = signal<PageState>('loading');
-  pet   = signal<Pet | null>(null);
+  state      = signal<PageState>('loading');
+  profile    = signal<PublicProfile | null>(null);
+  code       = signal('');
 
-  isLost   = computed(() => this.pet()?.isLost ?? false);
-  petName  = computed(() => this.pet()?.name   ?? '');
-  petEmoji = computed(() => this.pet()?.emoji  ?? '🐾');
-  petColor = computed(() => this.pet()?.color  ?? '#FF9933');
+  /* ── Modal "Encontré esta mascota" ── */
+  foundStep    = signal<FoundStep>('idle');
+  sendingFound = signal(false);
+  foundError   = signal<string | null>(null);
+  foundForm!:  FormGroup;
 
-  /** ¿Viene del QR (/p/:token) o del panel (/mascotas/:id)? */
-  get isPublicView(): boolean {
-    return this.route.snapshot.paramMap.has('token');
-  }
+  get isLost(): boolean { return this.profile()?.is_lost ?? false; }
 
-  /** URL de WhatsApp lista para usar en [href] */
-  get whatsappUrl(): string {
-    const p = this.pet();
-    if (!p) return '#';
-    const text = encodeURIComponent(
-      `Hola, encontré a ${p.name} 🐾. Vi su perfil en Huellita: ${window.location.href}`
-    );
-    return `https://wa.me/${p.owner.phone}?text=${text}`;
-  }
-
-  /** URL de llamada */
-  get callUrl(): string {
-    return `tel:+${this.pet()?.owner.phone ?? ''}`;
+  get severityColor(): (s: string) => string {
+    return (s: string) => {
+      const map: Record<string, string> = {
+        low:      '#32B5BC',
+        medium:   '#FF9933',
+        high:     '#D97700',
+        critical: '#D9534F',
+      };
+      return map[s] ?? '#8A8078';
+    };
   }
 
   ngOnInit(): void {
-    const paramKey = this.isPublicView ? 'token' : 'id';
+    this.foundForm = this.fb.group({
+      finder_name:    [''],
+      finder_phone:   ['', [Validators.pattern(/^[0-9]{10}$/)]],
+      finder_message: [''],
+      found_location: [''],
+    });
 
-    this.route.paramMap.pipe(
-      switchMap(params => {
-        const value = params.get(paramKey) ?? '';
-        this.state.set('loading');
+    const token = this.route.snapshot.paramMap.get('token') ?? '';
+    this.code.set(token);
+    this.loadProfile(token);
+  }
 
-        if (this.isPublicView) {
-          this.petService.registerScan(value);
-        }
+  public loadProfile(code: string): void {
+    this.state.set('loading');
 
-        return this.petService.getByToken(value).pipe(
-          catchError(err => {
-            this.state.set(err?.status === 404 ? 'not-found' : 'error');
-            return of(null);
-          })
-        );
-      })
-    ).subscribe(pet => {
-      if (pet) {
-        this.pet.set(pet);
+    this.petService.getProfile(code).subscribe({
+      next: res => {
+        this.profile.set(res.data);
         this.state.set('success');
-        document.title = `${pet.name} · Huellita`;
-      }
+
+        if (res.data.name) {
+          document.title = `${res.data.name} · Huellita`;
+        }
+      },
+      error: err => {
+        this.state.set(err?.status === 404 ? 'not-found' : 'error');
+      },
     });
   }
+
+  /* ── WhatsApp ── */
+  openWhatsApp(): void {
+    const url = this.profile()?.whatsapp_url;
+    if (url) window.open(url, '_blank');
+  }
+
+  /* ── Llamar ── */
+  call(): void {
+    const phone = this.profile()?.owner_phone;
+    if (phone) window.location.href = `tel:+${phone}`;
+  }
+
+  /* ── Formulario "encontré" ── */
+  openFoundForm(): void  { this.foundStep.set('form'); }
+  closeFoundForm(): void { this.foundStep.set('idle'); }
+
+  submitFound(): void {
+    this.sendingFound.set(true);
+    this.foundError.set(null);
+
+    this.petService.reportFound(this.code(), this.foundForm.value).subscribe({
+      next: () => {
+        this.sendingFound.set(false);
+        this.foundStep.set('sent');
+      },
+      error: err => {
+        this.sendingFound.set(false);
+        this.foundError.set(err?.error?.message || 'Error al enviar. Intenta de nuevo.');
+      },
+    });
+  }
+
+  getPetEmoji(species?: string): string {
+  const s = species?.toLowerCase() ?? '';
+  if (s.includes('gato'))   return '🐈';
+  if (s.includes('conejo')) return '🐇';
+  if (s.includes('ave'))    return '🦜';
+  return '🐕';
+}
 }

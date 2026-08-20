@@ -1,0 +1,86 @@
+<!-- src/app/features/admin/layout/admin-shell.html -->
+
+<div class="as-shell">
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="as-topbar">
+    <div class="as-topbar__left">
+      <button class="as-topbar__burger" (click)="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="as-topbar__logo" routerLink="/admin">
+        🐾 <span>Huellita</span>
+        <span class="as-topbar__admin-badge">ADMIN</span>
+      </a>
+    </div>
+
+    <div class="as-topbar__right">
+      <a class="as-topbar__icon-btn" routerLink="/" title="Ver sitio" target="_blank">
+        🌐
+      </a>
+      <div class="as-topbar__user"
+        (click)="dropdownOpen.update(v => !v)"
+        [class.as-topbar__user--open]="dropdownOpen()">
+        <div class="as-avatar">{{ initials }}</div>
+        <div class="as-topbar__user-info">
+          <span class="as-topbar__user-name">{{ userName }}</span>
+          <span class="as-topbar__user-role">{{ roleName }}</span>
+        </div>
+        <span class="as-topbar__chevron">{{ dropdownOpen() ? '▲' : '▼' }}</span>
+      </div>
+
+      <!-- Dropdown -->
+      <div class="as-dropdown" *ngIf="dropdownOpen()">
+        <div class="as-dropdown__header">
+          <div class="as-avatar as-avatar--lg">{{ initials }}</div>
+          <div>
+            <p class="as-dropdown__name">{{ userName }}</p>
+            <p class="as-dropdown__role">{{ roleName }}</p>
+          </div>
+        </div>
+        <div class="as-dropdown__divider"></div>
+        <button class="as-dropdown__item as-dropdown__item--danger"
+          (click)="logout()">
+          🚪 Cerrar sesión
+        </button>
+      </div>
+      <div class="as-backdrop" *ngIf="dropdownOpen()"
+        (click)="dropdownOpen.set(false)">
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ BODY ══ -->
+  <div class="as-body">
+
+    <!-- Overlay mobile -->
+    <div class="as-overlay"
+      *ngIf="isMobile() && sidebarOpen()"
+      (click)="toggleSidebar()">
+    </div>
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="as-sidebar" [class.as-sidebar--open]="sidebarOpen()">
+      <nav class="as-sidebar__nav">
+        <ul>
+          <li *ngFor="let item of navItems">
+            <a class="as-sidebar__link"
+              [routerLink]="item.path"
+              routerLinkActive="as-sidebar__link--active"
+              [routerLinkActiveOptions]="{ exact: item.exact }"
+              (click)="isMobile() && toggleSidebar()">
+              <span class="as-sidebar__icon">{{ item.icon }}</span>
+              <span class="as-sidebar__label">{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- ══ CONTENIDO ══ -->
+    <main class="as-main">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

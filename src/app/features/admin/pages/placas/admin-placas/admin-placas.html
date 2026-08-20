@@ -1,0 +1,316 @@
+<!-- src/app/features/admin/pages/placas/admin-placas.html -->
+
+<div class="ap">
+
+  <!-- Header -->
+  <div class="ap__header">
+    <div>
+      <h1 class="ap__title">Placas QR 🏷️</h1>
+      <p class="ap__sub">Genera, gestiona y exporta las placas para enviar a los clientes</p>
+    </div>
+    <button class="ap-btn ap-btn--primary" (click)="openGenModal()">
+      + Generar lote
+    </button>
+  </div>
+
+  <!-- Stats rápidos -->
+  <div class="ap-stats">
+    <div class="ap-stat">
+      <span class="ap-stat__icon">🏷️</span>
+      <div>
+        <p class="ap-stat__num">{{ total() }}</p>
+        <p class="ap-stat__label">Total placas</p>
+      </div>
+    </div>
+    <div class="ap-stat ap-stat--green">
+      <span class="ap-stat__icon">✅</span>
+      <div>
+        <p class="ap-stat__num">{{ availableCount() }}</p>
+        <p class="ap-stat__label">Disponibles</p>
+      </div>
+    </div>
+    <div class="ap-stat ap-stat--orange">
+      <span class="ap-stat__icon">🔗</span>
+      <div>
+        <p class="ap-stat__num">{{ assignedCount() }}</p>
+        <p class="ap-stat__label">Asignadas</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="ap-tabs">
+    <button class="ap-tab" [class.ap-tab--active]="activeTab() === 'placas'"
+      (click)="activeTab.set('placas')">
+      Placas individuales
+    </button>
+    <button class="ap-tab" [class.ap-tab--active]="activeTab() === 'lotes'"
+      (click)="activeTab.set('lotes')">
+      Lotes ({{ batches().length }})
+    </button>
+  </div>
+
+  <!-- ══ TAB: PLACAS ══ -->
+  <ng-container *ngIf="activeTab() === 'placas'">
+
+    <!-- Filtros -->
+    <div class="ap-filters">
+      <input class="ap-filter__input" type="text"
+        placeholder="Buscar código..."
+        [(ngModel)]="filterSearch"
+        (ngModelChange)="applyFilters()"/>
+
+      <select class="ap-filter__select"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="applyFilters()">
+        <option value="">Todos los estados</option>
+        <option value="1">Disponibles</option>
+        <option value="2">Asignadas</option>
+      </select>
+
+      <select class="ap-filter__select"
+        [(ngModel)]="filterBatch"
+        (ngModelChange)="applyFilters()">
+        <option value="">Todos los lotes</option>
+        <option *ngFor="let b of batches()" [value]="b.batch_code">
+          {{ b.batch_code }}
+        </option>
+      </select>
+
+      <button class="ap-btn ap-btn--ghost ap-btn--sm"
+        *ngIf="filterStatus() !== '' || filterBatch() || filterSearch()"
+        (click)="clearFilters()">
+        × Limpiar
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="ap-loading" *ngIf="loading()">
+      <div class="ap-spinner"></div>
+      <p>Cargando placas...</p>
+    </div>
+
+    <!-- Tabla -->
+    <div class="ap-table-wrap" *ngIf="!loading()">
+      <table class="ap-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Estado</th>
+            <th>Lote</th>
+            <th>Mascota</th>
+            <th>Dueño</th>
+            <th>Ciudad</th>
+            <th>Creada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tag of tags()">
+            <td>
+              <code class="ap-code">{{ tag.public_code }}</code>
+            </td>
+            <td>
+              <span class="ap-status" [ngClass]="getStatusClass(tag.status_id)">
+                {{ getStatusLabel(tag.status_id) }}
+              </span>
+            </td>
+            <td class="ap-muted">{{ tag.batch_code }}</td>
+            <td>{{ tag.pet?.name ?? '—' }}</td>
+            <td>
+              <span *ngIf="tag.pet?.owner">
+                {{ tag.pet!.owner!.first_name }} {{ tag.pet!.owner!.last_name }}
+                <br/>
+                <small class="ap-muted">{{ tag.pet!.owner!.email }}</small>
+              </span>
+              <span *ngIf="!tag.pet?.owner" class="ap-muted">—</span>
+            </td>
+            <td class="ap-muted">{{ tag.pet?.owner?.city ?? '—' }}</td>
+            <td class="ap-muted">{{ tag.created_at | date:"d MMM yyyy" }}</td>
+            <td>
+              <div class="ap-row-actions">
+                <button class="ap-icon-btn" (click)="openTag(tag)" title="Ver QR">
+                  🔍
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="tags().length === 0">
+            <td colspan="8" class="ap-empty-row">No hay placas que coincidan con los filtros</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="ap-pagination" *ngIf="totalPages() > 1 && !loading()">
+      <button class="ap-btn ap-btn--ghost ap-btn--sm"
+        (click)="prevPage()" [disabled]="currentPage() === 1">← Anterior</button>
+      <span class="ap-page-info">{{ currentPage() }} / {{ totalPages() }}</span>
+      <button class="ap-btn ap-btn--ghost ap-btn--sm"
+        (click)="nextPage()" [disabled]="currentPage() === totalPages()">Siguiente →</button>
+    </div>
+
+  </ng-container>
+
+  <!-- ══ TAB: LOTES ══ -->
+  <ng-container *ngIf="activeTab() === 'lotes'">
+    <div class="ap-batches">
+      <div class="ap-batch-card" *ngFor="let b of batches()">
+        <div class="ap-batch-card__head">
+          <h3>{{ b.batch_code }}</h3>
+          <span class="ap-muted">{{ b.created_at | date:"d MMM yyyy" }}</span>
+        </div>
+        <div class="ap-batch-card__stats">
+          <div class="ap-batch-stat">
+            <span>Total</span>
+            <strong>{{ b.total }}</strong>
+          </div>
+          <div class="ap-batch-stat ap-batch-stat--green">
+            <span>Disponibles</span>
+            <strong>{{ b.available }}</strong>
+          </div>
+          <div class="ap-batch-stat ap-batch-stat--orange">
+            <span>Asignadas</span>
+            <strong>{{ b.assigned }}</strong>
+          </div>
+        </div>
+        <div class="ap-batch-card__actions">
+          <button class="ap-btn ap-btn--primary ap-btn--sm"
+            (click)="printBatch(b.batch_code)"
+            [disabled]="printLoading()">
+            <span *ngIf="!printLoading()">🖨️ Imprimir QRs</span>
+            <span *ngIf="printLoading()" class="ap-spinner ap-spinner--sm"></span>
+          </button>
+          <button class="ap-btn ap-btn--ghost ap-btn--sm"
+            (click)="filterBatch.set(b.batch_code); activeTab.set('placas'); applyFilters()">
+            Ver placas
+          </button>
+        </div>
+      </div>
+
+      <div class="ap-empty" *ngIf="batches().length === 0">
+        <span>🏷️</span>
+        <p>No hay lotes generados aún</p>
+        <button class="ap-btn ap-btn--primary" (click)="openGenModal()">
+          Generar primer lote
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+</div>
+
+
+<!-- ════════ MODAL: GENERAR LOTE ════════ -->
+<div class="ap-overlay" *ngIf="genModalOpen()" (click)="genModalOpen.set(false)">
+  <div class="ap-modal" (click)="$event.stopPropagation()">
+
+    <div class="ap-modal__head">
+      <h2>Generar lote de placas</h2>
+      <button class="ap-modal__close" (click)="genModalOpen.set(false)">✕</button>
+    </div>
+
+    <div class="ap-modal__body">
+
+      <div class="ap-success" *ngIf="genSuccess()">✅ {{ genSuccess() }}</div>
+      <div class="ap-error"   *ngIf="genError()">⚠️ {{ genError() }}</div>
+
+      <div class="ap-field">
+        <label>Código del lote</label>
+        <input type="text" class="ap-input" [(ngModel)]="genBatch"
+               placeholder="BATCH-2025-01"/>
+        <small>Identificador para agrupar las placas de este lote</small>
+      </div>
+
+      <div class="ap-field">
+        <label>Cantidad de placas</label>
+        <input type="number" class="ap-input" [(ngModel)]="genQty"
+               min="1" max="500" placeholder="20"/>
+        <small>Máximo 500 por lote</small>
+      </div>
+
+      <div class="ap-modal__info">
+        <p>💡 Cada placa genera un código único de 6 caracteres (ej: <code>H8F32K</code>) y un QR que apunta a <strong>huellita.co/p/H8F32K</strong></p>
+      </div>
+
+    </div>
+
+    <div class="ap-modal__footer">
+      <button class="ap-btn ap-btn--ghost" (click)="genModalOpen.set(false)">
+        Cancelar
+      </button>
+      <button class="ap-btn ap-btn--primary" (click)="generateBatch()"
+        [disabled]="generating()">
+        <span *ngIf="!generating()">Generar {{ genQty() }} placas</span>
+        <span *ngIf="generating()" class="ap-spinner ap-spinner--sm"></span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════ MODAL: VER QR ════════ -->
+<div class="ap-overlay" *ngIf="selectedTag()" (click)="closeTag()">
+  <div class="ap-modal ap-modal--qr" (click)="$event.stopPropagation()">
+
+    <div class="ap-modal__head">
+      <h2>Placa {{ selectedTag()!.public_code }}</h2>
+      <button class="ap-modal__close" (click)="closeTag()">✕</button>
+    </div>
+
+    <div class="ap-modal__body ap-modal__body--center">
+
+      <!-- QR -->
+      <div class="ap-qr-card">
+        <span class="ap-qr-card__brand">🐾 HUELLITA</span>
+
+        <div class="ap-qr-card__img" *ngIf="qrDataUrl()">
+          <img [src]="qrDataUrl()" [alt]="selectedTag()!.public_code"/>
+        </div>
+        <div class="ap-qr-loading" *ngIf="!qrDataUrl()">
+          <div class="ap-spinner"></div>
+        </div>
+
+        <code class="ap-qr-card__code">{{ selectedTag()!.public_code }}</code>
+        <p class="ap-qr-card__url">huellita.co/p/{{ selectedTag()!.public_code }}</p>
+      </div>
+
+      <!-- Info de la placa -->
+      <div class="ap-qr-info">
+        <div class="ap-qr-info__row">
+          <span>Estado</span>
+          <strong [class]="getStatusClass(selectedTag()!.status_id)">
+            {{ getStatusLabel(selectedTag()!.status_id) }}
+          </strong>
+        </div>
+        <div class="ap-qr-info__row">
+          <span>Lote</span>
+          <strong>{{ selectedTag()!.batch_code }}</strong>
+        </div>
+        <div class="ap-qr-info__row" *ngIf="selectedTag()!.pet">
+          <span>Mascota</span>
+          <strong>{{ selectedTag()!.pet!.name }}</strong>
+        </div>
+        <div class="ap-qr-info__row" *ngIf="selectedTag()!.pet?.owner">
+          <span>Dueño</span>
+          <strong>
+            {{ selectedTag()!.pet!.owner!.first_name }}
+            {{ selectedTag()!.pet!.owner!.last_name }}
+          </strong>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="ap-qr-actions">
+        <button class="ap-btn ap-btn--primary"
+          (click)="downloadPNG(selectedTag()!)"
+          [disabled]="!qrDataUrl()">
+          ⬇️ Descargar PNG
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

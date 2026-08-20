@@ -1,0 +1,221 @@
+<!-- src/app/features/admin/pages/dashboard/admin-dashboard.html -->
+
+<!-- Loading -->
+<div class="ad-loading" *ngIf="loading()">
+  <div class="ad-spinner"></div>
+  <p>Cargando panel...</p>
+</div>
+
+<ng-container *ngIf="!loading() && stats() as s">
+
+  <!-- Header -->
+  <div class="ad-header">
+    <div>
+      <h1 class="ad-title">Panel de control 📊</h1>
+      <p class="ad-sub">Resumen general de Huellita</p>
+    </div>
+    <div class="ad-header__actions">
+      <a class="ad-btn ad-btn--ghost ad-btn--sm" routerLink="/admin/sin-placa">
+        📦 Ver pendientes de envío
+      </a>
+      <a class="ad-btn ad-btn--primary ad-btn--sm" routerLink="/admin/placas">
+        + Generar placas
+      </a>
+    </div>
+  </div>
+
+  <!-- ══ STATS PRINCIPALES ══ -->
+  <div class="ad-stats-grid">
+
+    <div class="ad-stat ad-stat--blue">
+      <div class="ad-stat__icon">👥</div>
+      <div class="ad-stat__info">
+        <p class="ad-stat__num">{{ s.users }}</p>
+        <p class="ad-stat__label">Usuarios registrados</p>
+      </div>
+      <a class="ad-stat__link" routerLink="/admin/usuarios">Ver →</a>
+    </div>
+
+    <div class="ad-stat ad-stat--orange">
+      <div class="ad-stat__icon">🐾</div>
+      <div class="ad-stat__info">
+        <p class="ad-stat__num">{{ s.pets?.total ?? 0 }}</p>
+        <p class="ad-stat__label">Mascotas registradas</p>
+      </div>
+      <a class="ad-stat__link" routerLink="/admin/mascotas">Ver →</a>
+    </div>
+
+    <div class="ad-stat ad-stat--green">
+      <div class="ad-stat__icon">💳</div>
+      <div class="ad-stat__info">
+        <p class="ad-stat__num">{{ s.active_subs }}</p>
+        <p class="ad-stat__label">Suscripciones activas</p>
+      </div>
+      <a class="ad-stat__link" routerLink="/admin/suscripciones">Ver →</a>
+    </div>
+
+    <div class="ad-stat ad-stat--warning" [class.ad-stat--alert]="petsSinPlaca > 0">
+      <div class="ad-stat__icon">📦</div>
+      <div class="ad-stat__info">
+        <p class="ad-stat__num">{{ petsSinPlaca }}</p>
+        <p class="ad-stat__label">Pendientes de placa</p>
+      </div>
+      <a class="ad-stat__link" routerLink="/admin/sin-placa">Ver →</a>
+    </div>
+
+  </div>
+
+  <!-- ══ FILA SECUNDARIA ══ -->
+  <div class="ad-row">
+
+    <!-- Placas -->
+    <div class="ad-card">
+      <h2 class="ad-card__title">🏷️ Placas QR</h2>
+
+      <div class="ad-placas-stats">
+        <div class="ad-placas-stat">
+          <span class="ad-placas-stat__num">{{ s.tags?.total ?? 0 }}</span>
+          <span class="ad-placas-stat__label">Total generadas</span>
+        </div>
+        <div class="ad-placas-stat ad-placas-stat--green">
+          <span class="ad-placas-stat__num">{{ s.tags?.assigned ?? 0 }}</span>
+          <span class="ad-placas-stat__label">Asignadas</span>
+        </div>
+        <div class="ad-placas-stat ad-placas-stat--gray">
+          <span class="ad-placas-stat__num">{{ s.tags?.available ?? 0 }}</span>
+          <span class="ad-placas-stat__label">Disponibles</span>
+        </div>
+      </div>
+
+      <!-- Barra de asignación -->
+      <div class="ad-progress">
+        <div class="ad-progress__label">
+          <span>Tasa de asignación</span>
+          <span>{{ placaPct }}%</span>
+        </div>
+        <div class="ad-progress__bar">
+          <div class="ad-progress__fill" [style.width.%]="placaPct"></div>
+        </div>
+      </div>
+
+      <div class="ad-card__actions">
+        <a class="ad-btn ad-btn--primary ad-btn--sm" routerLink="/admin/placas">
+          Gestionar placas →
+        </a>
+      </div>
+    </div>
+
+    <!-- Actividad reciente — suscripciones -->
+    <div class="ad-card">
+      <h2 class="ad-card__title">💳 Últimas suscripciones</h2>
+
+      <div class="ad-empty-sm" *ngIf="recentSubs().length === 0">
+        No hay suscripciones activas aún
+      </div>
+
+      <div class="ad-list" *ngIf="recentSubs().length > 0">
+        <div class="ad-list-item" *ngFor="let sub of recentSubs()">
+          <div class="ad-list-item__avatar ad-list-item__avatar--blue">
+            {{ sub.user?.first_name?.[0] }}{{ sub.user?.last_name?.[0] }}
+          </div>
+          <div class="ad-list-item__info">
+            <p class="ad-list-item__name">
+              {{ sub.user?.first_name }} {{ sub.user?.last_name }}
+            </p>
+            <p class="ad-list-item__meta">
+              {{ sub.plan?.name }}
+              · {{ sub.starts_at | date:"d MMM yyyy" }}
+            </p>
+          </div>
+          <span class="ad-badge ad-badge--green">Activa</span>
+        </div>
+      </div>
+
+      <div class="ad-card__actions">
+        <a class="ad-btn ad-btn--ghost ad-btn--sm" routerLink="/admin/suscripciones">
+          Ver todas →
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ MASCOTAS RECIENTES ══ -->
+  <div class="ad-card ad-card--full">
+    <div class="ad-card__head">
+      <h2 class="ad-card__title">🐾 Mascotas recientes</h2>
+      <a class="ad-btn ad-btn--ghost ad-btn--sm" routerLink="/admin/mascotas">
+        Ver todas →
+      </a>
+    </div>
+
+    <div class="ad-empty-sm" *ngIf="recentPets().length === 0">
+      No hay mascotas registradas aún
+    </div>
+
+    <div class="ad-pets-list" *ngIf="recentPets().length > 0">
+      <div class="ad-pet-item" *ngFor="let pet of recentPets()">
+
+        <div class="ad-pet-item__avatar">
+          <img *ngIf="pet.photo_url" [src]="pet.photo_url" [alt]="pet.name"/>
+          <span *ngIf="!pet.photo_url">{{ getPetEmoji(pet) }}</span>
+        </div>
+
+        <div class="ad-pet-item__info">
+          <p class="ad-pet-item__name">{{ pet.name }}</p>
+          <p class="ad-pet-item__meta">
+            {{ pet.species?.name }}
+            <span *ngIf="pet.breed"> · {{ pet.breed.name }}</span>
+          </p>
+        </div>
+
+        <div class="ad-pet-item__owner" *ngIf="pet.owner">
+          <p>{{ pet.owner.first_name }} {{ pet.owner.last_name }}</p>
+          <small>{{ pet.owner.email }}</small>
+        </div>
+
+        <code class="ad-pet-item__code" *ngIf="pet.tag">
+          {{ pet.tag.public_code }}
+        </code>
+        <span class="ad-muted" *ngIf="!pet.tag">Sin placa</span>
+
+        <span class="ad-pet-item__date ad-muted">
+          {{ pet.created_at | date:"d MMM yyyy" }}
+        </span>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ACCESOS RÁPIDOS ══ -->
+  <div class="ad-quick">
+    <h2 class="ad-quick__title">⚡ Accesos rápidos</h2>
+    <div class="ad-quick__grid">
+      <a class="ad-quick-item" routerLink="/admin/placas">
+        <span>🏷️</span>
+        <p>Generar lote de placas</p>
+      </a>
+      <a class="ad-quick-item" routerLink="/admin/sin-placa">
+        <span>📦</span>
+        <p>Mascotas sin placa</p>
+      </a>
+      <a class="ad-quick-item" routerLink="/admin/usuarios">
+        <span>👥</span>
+        <p>Gestionar usuarios</p>
+      </a>
+      <a class="ad-quick-item" routerLink="/admin/mascotas">
+        <span>🐾</span>
+        <p>Ver todas las mascotas</p>
+      </a>
+      <a class="ad-quick-item" routerLink="/admin/suscripciones">
+        <span>💳</span>
+        <p>Suscripciones activas</p>
+      </a>
+      <a class="ad-quick-item" routerLink="/admin/configuracion">
+        <span>⚙️</span>
+        <p>Configuración</p>
+      </a>
+    </div>
+  </div>
+
+</ng-container>

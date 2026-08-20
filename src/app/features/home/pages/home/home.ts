@@ -1,25 +1,41 @@
-// src/app/features/home/pages/home/home.ts
-
-import { Component, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';   // ← necesario para routerLink
+import { RouterModule, Router } from '@angular/router';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
-  selector:    'app-home',
-  standalone:  true,
-  imports:     [CommonModule, RouterModule],        // ← RouterModule aquí
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
   templateUrl: './home.html',
-  styleUrl:    './home.scss',
+  styleUrl: './home.scss',
 })
 export class Home implements AfterViewInit, OnDestroy {
 
   private observer!: IntersectionObserver;
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  goToStart(): void {
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    // login.ts, home.ts, register.ts
+    this.router.navigate([this.auth.getHomeRoute()]);
+  }
+
+  goToPlans(): void {
+    this.router.navigate(['/planes']);
+    return;
+  }
 
   ngAfterViewInit(): void {
     this.observer = new IntersectionObserver(
-      entries => entries.forEach((entry, _) => {
+      entries => entries.forEach(entry => {
         if (entry.isIntersecting) {
-          const el       = entry.target as HTMLElement;
+          const el = entry.target as HTMLElement;
           const siblings = Array.from(
             el.parentElement?.querySelectorAll('.reveal') ?? []
           );
@@ -30,7 +46,6 @@ export class Home implements AfterViewInit, OnDestroy {
       }),
       { threshold: 0.14 }
     );
-
     document.querySelectorAll('.reveal').forEach(el => this.observer.observe(el));
   }
 

@@ -1,0 +1,265 @@
+<!-- src/app/features/legal/pages/terminos/terminos.html -->
+
+<div class="legal-page">
+
+  <!-- Header -->
+  <div class="legal-header">
+    <a class="legal-logo" routerLink="/">🐾 Huellita</a>
+    <div class="legal-header__content">
+      <h1>Términos y Condiciones de Uso</h1>
+      <p class="legal-meta">
+        Última actualización: {{ lastUpdate }} ·
+        <a routerLink="/politica-privacidad">Ver Política de Privacidad →</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="legal-body">
+
+    <!-- Intro -->
+    <div class="legal-intro">
+      <p>
+        Bienvenido a <strong>Huellita</strong>, plataforma de identidad digital para mascotas
+        operada en Colombia. Al registrarse y usar nuestros servicios, usted acepta los
+        presentes Términos y Condiciones. Léalos cuidadosamente antes de continuar.
+      </p>
+    </div>
+
+    <!-- 1 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">1.</span> Definiciones</h2>
+      <p>Para efectos de estos Términos:</p>
+      <ul>
+        <li><strong>Huellita</strong>: plataforma web y móvil de identidad digital para mascotas, disponible en <em>huellita.co</em>.</li>
+        <li><strong>Usuario / Cliente</strong>: persona natural mayor de 18 años que se registra y usa la plataforma.</li>
+        <li><strong>Mascota</strong>: animal registrado por el usuario en la plataforma.</li>
+        <li><strong>Placa QR</strong>: medallón físico con código QR grabado que se vincula al perfil digital de la mascota.</li>
+        <li><strong>Plan</strong>: modalidad de suscripción que define las funcionalidades disponibles y el número de mascotas permitidas.</li>
+        <li><strong>QR Digital</strong>: código QR generado automáticamente por el sistema al registrar una mascota, accesible antes de recibir la placa física.</li>
+      </ul>
+    </div>
+
+    <!-- 2 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">2.</span> Descripción del Servicio</h2>
+      <p>Huellita ofrece los siguientes servicios:</p>
+      <ul>
+        <li>Creación de perfiles digitales para mascotas con QR único.</li>
+        <li>Generación automática de código QR al registrar cada mascota.</li>
+        <li>Placa física metálica con QR grabado, enviada por correo al domicilio del usuario.</li>
+        <li>Historial médico digital (vacunas, registros clínicos, alertas, peso) según el plan.</li>
+        <li>Sistema de reportes de mascotas perdidas y encontradas.</li>
+        <li>Módulo de adopciones.</li>
+        <li>Recordatorios de citas veterinarias y vacunas según el plan.</li>
+        <li>Documentos médicos digitales según el plan.</li>
+      </ul>
+    </div>
+
+    <!-- 3 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">3.</span> Registro y Cuenta</h2>
+      <ul>
+        <li>El registro es personal e intransferible. Cada cuenta corresponde a una sola persona.</li>
+        <li>El usuario debe proporcionar información veraz, completa y actualizada.</li>
+        <li>El usuario es responsable de mantener la confidencialidad de su contraseña.</li>
+        <li>Huellita se reserva el derecho de suspender o eliminar cuentas que violen estos términos, proporcionen información falsa o realicen usos indebidos de la plataforma.</li>
+        <li>El usuario debe ser mayor de 18 años. Menores de edad deben contar con autorización y supervisión de su representante legal.</li>
+      </ul>
+    </div>
+
+    <!-- 4 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">4.</span> Planes y Precios</h2>
+      <p>Huellita ofrece los siguientes planes de suscripción en pesos colombianos (COP):</p>
+
+      <div class="legal-table-wrap">
+        <table class="legal-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Mensual</th>
+              <th>Anual</th>
+              <th>Mascotas</th>
+              <th>Funciones incluidas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Básico</strong></td>
+              <td>$14.900</td>
+              <td>$139.900</td>
+              <td>1</td>
+              <td>Perfil QR, alerta de pérdida</td>
+            </tr>
+            <tr>
+              <td><strong>Plus</strong></td>
+              <td>$29.900</td>
+              <td>$279.900</td>
+              <td>3</td>
+              <td>Perfil QR, alerta, historial médico, recordatorios</td>
+            </tr>
+            <tr>
+              <td><strong>Familiar</strong></td>
+              <td>$49.900</td>
+              <td>$469.900</td>
+              <td>5</td>
+              <td>Todo lo anterior + documentos médicos</td>
+            </tr>
+            <tr>
+              <td><strong>Premium</strong></td>
+              <td>$79.900</td>
+              <td>$749.900</td>
+              <td>10</td>
+              <td>Todas las funciones sin restricciones</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legal-highlight">
+        <strong>Placa física:</strong> Cada mascota registrada incluye una placa metálica con QR
+        grabado con un <strong>costo único adicional</strong> por placa (el valor vigente se
+        indica en la plataforma al momento de registrar la mascota). Este cobro es independiente
+        del plan de suscripción y se realiza una sola vez por mascota. En caso de pérdida de la
+        placa, el usuario puede solicitar una reposición con el mismo costo.
+      </div>
+
+      <ul>
+        <li>Los planes anuales ofrecen un descuento equivalente a 2 meses gratis frente al plan mensual.</li>
+        <li>Los precios incluyen IVA cuando aplique según la normativa colombiana vigente.</li>
+        <li>Huellita se reserva el derecho de modificar los precios con previo aviso de 30 días.</li>
+        <li>Al cambiar de plan, se aplica prorrateo proporcional a los días restantes del período pagado.</li>
+        <li>El downgrade de plan (de mayor a menor) requiere que el número de mascotas registradas sea menor o igual al límite del nuevo plan.</li>
+      </ul>
+    </div>
+
+    <!-- 5 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">5.</span> Pagos y Facturación</h2>
+      <ul>
+        <li>Los pagos se procesan a través de <strong>WOMPI</strong>, pasarela de pago colombiana certificada.</li>
+        <li>Huellita no almacena datos de tarjetas de crédito ni débito. Estos son manejados exclusivamente por WOMPI con cifrado SSL.</li>
+        <li>El cobro de la suscripción se realiza al momento de la activación del plan.</li>
+        <li>El cobro de la placa física se realiza al momento de registrar cada mascota.</li>
+        <li>No se realizan reembolsos por períodos no utilizados, excepto en casos de falla técnica imputable a Huellita.</li>
+        <li>En caso de disputa de pago, el usuario debe contactar a <strong>soporte@huellita.co</strong> dentro de los 15 días siguientes al cobro.</li>
+      </ul>
+    </div>
+
+    <!-- 6 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">6.</span> Cancelación</h2>
+      <ul>
+        <li>El usuario puede cancelar su suscripción en cualquier momento desde su panel de control.</li>
+        <li>Al cancelar, el plan permanece activo hasta el final del período pagado. No se realizan cobros adicionales.</li>
+        <li>Tras la cancelación, los datos del usuario y sus mascotas se conservan por 90 días, período durante el cual puede reactivar su cuenta.</li>
+        <li>Transcurridos 90 días sin reactivación, los datos podrán ser eliminados permanentemente.</li>
+      </ul>
+    </div>
+
+    <!-- 7 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">7.</span> Placa Física y Envío</h2>
+      <ul>
+        <li>La placa física se fabrica y envía al domicilio registrado por el usuario en Colombia.</li>
+        <li>El tiempo estimado de entrega es de <strong>5 días hábiles</strong> desde la confirmación del pago.</li>
+        <li>Huellita no se responsabiliza por demoras atribuibles a empresas de mensajería ni por dirección incorrecta proporcionada por el usuario.</li>
+        <li>El QR digital queda activo inmediatamente tras el registro de la mascota, sin necesidad de esperar la placa física.</li>
+        <li>En caso de no recibir la placa en el tiempo estimado, el usuario debe reportarlo a <strong>soporte@huellita.co</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- 8 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">8.</span> Uso Aceptable</h2>
+      <p>El usuario se compromete a:</p>
+      <ul>
+        <li>Usar la plataforma únicamente para fines lícitos y relacionados con el bienestar de sus mascotas.</li>
+        <li>No registrar información falsa sobre mascotas ni sobre su condición de salud.</li>
+        <li>No utilizar la plataforma para actividades fraudulentas, spam o actividades ilegales.</li>
+        <li>No intentar acceder a cuentas de otros usuarios ni vulnerar la seguridad de la plataforma.</li>
+        <li>No reproducir, modificar ni distribuir el contenido de la plataforma sin autorización escrita.</li>
+      </ul>
+    </div>
+
+    <!-- 9 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">9.</span> Propiedad Intelectual</h2>
+      <p>
+        Todos los derechos de propiedad intelectual sobre la plataforma Huellita, incluyendo
+        software, diseño, marca, logotipos y contenido, son propiedad exclusiva de Huellita o
+        sus licenciantes. El usuario recibe únicamente una licencia limitada, no exclusiva e
+        intransferible para usar la plataforma según estos Términos.
+      </p>
+      <p>
+        El contenido generado por el usuario (fotos de mascotas, descripciones) permanece bajo
+        su propiedad, pero el usuario otorga a Huellita una licencia para usarlo con el fin de
+        prestar el servicio.
+      </p>
+    </div>
+
+    <!-- 10 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">10.</span> Limitación de Responsabilidad</h2>
+      <ul>
+        <li>Huellita no garantiza la localización de mascotas perdidas. El sistema de alertas es una herramienta de apoyo, no una garantía de recuperación.</li>
+        <li>Huellita no se responsabiliza por la veracidad de la información médica ingresada por el usuario.</li>
+        <li>Huellita no es responsable de daños indirectos, incidentales o consecuentes derivados del uso o imposibilidad de uso del servicio.</li>
+        <li>La responsabilidad máxima de Huellita ante el usuario no superará el valor pagado en los últimos 3 meses de suscripción.</li>
+      </ul>
+    </div>
+
+    <!-- 11 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">11.</span> Modificaciones</h2>
+      <p>
+        Huellita puede modificar estos Términos en cualquier momento. Los cambios se notificarán
+        por correo electrónico con al menos <strong>15 días de anticipación</strong>. El uso
+        continuado de la plataforma tras la fecha de vigencia de los cambios implica la aceptación
+        de los nuevos Términos.
+      </p>
+    </div>
+
+    <!-- 12 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">12.</span> Ley Aplicable y Jurisdicción</h2>
+      <p>
+        Estos Términos se rigen por las leyes de la República de Colombia. Cualquier controversia
+        se someterá a los jueces competentes de la ciudad de Colombia, renunciando el usuario
+        a cualquier otro fuero que pudiera corresponderle.
+      </p>
+    </div>
+
+    <!-- 13 -->
+    <div class="legal-section">
+      <h2><span class="legal-num">13.</span> Contacto</h2>
+      <p>Para consultas sobre estos Términos:</p>
+      <ul>
+        <li>📧 Email: <strong>soporte&#64;huellita.co</strong></li>
+        <li>🌐 Web: <strong>huellita.co</strong></li>
+        <li>🇨🇴 País: Colombia</li>
+      </ul>
+    </div>
+
+    <!-- Firma -->
+    <div class="legal-footer-note">
+      <p>
+        Al crear una cuenta en Huellita, confirmas haber leído, entendido y aceptado
+        estos Términos y Condiciones en su totalidad.
+      </p>
+      <a routerLink="/politica-privacidad" class="legal-link">
+        Ver Política de Privacidad →
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="legal-footer">
+    <a routerLink="/">← Volver al inicio</a>
+    <span>© {{ currentYear }} Huellita · Colombia</span>
+    <button class="legal-print-btn" (click)="print()">🖨️ Imprimir</button>
+  </div>
+
+</div>
