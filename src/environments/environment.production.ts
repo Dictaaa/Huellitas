@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl:     'http://localhost:4000',
+  apiUrl:     'https://huellitasback-q5iz.onrender.com',
   wompiPublicKey: 'pub_test_xxxxx',
 };
