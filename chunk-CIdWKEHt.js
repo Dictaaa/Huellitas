@@ -1,1 +1,0 @@
-import {J as Jm,af as _d,Q as Qy,ag as Md}from'./main-NEEPP3JA.js';var a=class e{static \u0275fac=function(t){return new(t||e)};static \u0275cmp=Jm({type:e,selectors:[["app-lost-list"]],decls:2,vars:0,template:function(t,p){t&1&&(_d(0,"p"),Qy(1,"lost-list works!"),Md());},encapsulation:2})};export{a as LostList};
